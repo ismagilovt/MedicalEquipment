@@ -5,7 +5,7 @@ using Microsoft.Data.Sqlite;
 namespace MyMvcApp.Data;
 
 /// <summary>Все пути программы — внутри UserData рядом с exe (буква диска не важна).</summary>
-sealed record AppPaths(string DataDirectory)
+public sealed record AppPaths(string DataDirectory)
 {
     public string DatabaseFile     => Path.Combine(DataDirectory, "medical-equipment.db");
     public string BackupDirectory  => Path.Combine(DataDirectory, "backup");

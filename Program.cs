@@ -103,6 +103,7 @@ static class Program
         builder.WebHost.UseUrls("http://127.0.0.1:0");
 
         builder.Services.AddControllersWithViews();
+        builder.Services.AddSingleton(paths); // пути UserData — в контроллеры через DI
 
         builder.Services.AddDbContext<ApplicationDbContext>(options => options
             .UseSqlite(paths.ConnectionString)

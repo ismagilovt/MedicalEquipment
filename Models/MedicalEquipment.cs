@@ -104,12 +104,6 @@ public class MedicalEquipment
     [Display(Name = "Сертификат/декларация (файл)")]
     public string? CertificateFilePath { get; set; }
 
-    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
-public IFormFile? ManualFile { get; set; }
-
-[System.ComponentModel.DataAnnotations.Schema.NotMapped]
-public IFormFile? CertificateFile { get; set; }
-
     // ---- Статусы ----
     [Display(Name = "В эксплуатации")]
     public bool IsActive { get; set; } = true;           // true — в эксплуатации, false — списано

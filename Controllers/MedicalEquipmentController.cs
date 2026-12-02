@@ -7,11 +7,17 @@ namespace MyMvcApp.Controllers
 {
     public class MedicalEquipmentController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        // Подпапки внутри UserData\docs
+        private const string ManualsFolder = "manuals";
+        private const string CertificatesFolder = "certificates";
 
-        public MedicalEquipmentController(ApplicationDbContext context)
+        private readonly ApplicationDbContext _context;
+        private readonly AppPaths _paths;
+
+        public MedicalEquipmentController(ApplicationDbContext context, AppPaths paths)
         {
             _context = context;
+            _paths = paths;
         }
 
         // GET: MedicalEquipment
@@ -55,13 +61,21 @@ namespace MyMvcApp.Controllers
             if (!ModelState.IsValid)
                 return View(equipment);
 
-            var docsRoot = Path.Combine(Directory.GetCurrentDirectory(), "UserData", "docs");
+            equipment.ManualFilePath = await SaveFileAsync(manualFile, ManualsFolder);
+            equipment.CertificateFilePath = await SaveFileAsync(certificateFile, CertificatesFolder);
 
-            equipment.ManualFilePath = await SaveFileAsync(manualFile, docsRoot) ?? equipment.ManualFilePath;
-            equipment.CertificateFilePath = await SaveFileAsync(certificateFile, docsRoot) ?? equipment.CertificateFilePath;
-
-            _context.Add(equipment);
-            await _context.SaveChangesAsync();
+            try
+            {
+                _context.Add(equipment);
+                await _context.SaveChangesAsync();
+            }
+            catch
+            {
+                // Запись не сохранилась — не оставляем «осиротевшие» файлы
+                DeleteDocFile(equipment.ManualFilePath);
+                DeleteDocFile(equipment.CertificateFilePath);
+                throw;
+            }
             return RedirectToAction(nameof(Index));
         }
 
@@ -79,50 +93,58 @@ namespace MyMvcApp.Controllers
         }
 
         // POST: MedicalEquipment/Edit/5
+        // Пути к файлам НЕ принимаются из формы (их нет в Bind): берём текущие из базы.
+        // Иначе любое сохранение без нового файла затирало бы ссылки на РЭ и сертификат.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
             int id,
-            [Bind("Id,Name,Komplect,Manufacturer,Model,CountryOfOrigin,InventoryType,RegistrationNumber,SerialNumber,InventoryNumber,Barcode,ClassRisk,OkofCode,TechnicalSpecification,CommissioningDate,DecommissioningDate,Location,ResponsiblePerson,LastMaintenanceDate,NextMaintenanceDate,MaintenanceNotes,ManualFilePath,CertificateFilePath,IsActive,Notes")] MedicalEquipment equipment,
+            [Bind("Id,Name,Komplect,Manufacturer,Model,CountryOfOrigin,InventoryType,RegistrationNumber,SerialNumber,InventoryNumber,Barcode,ClassRisk,OkofCode,TechnicalSpecification,CommissioningDate,DecommissioningDate,Location,ResponsiblePerson,LastMaintenanceDate,NextMaintenanceDate,MaintenanceNotes,IsActive,Notes")] MedicalEquipment equipment,
             IFormFile? manualFile,
             IFormFile? certificateFile)
         {
             if (id != equipment.Id)
                 return NotFound();
 
-            if (ModelState.IsValid)
+            var stored = await _context.MedicalEquipments.AsNoTracking()
+                .Where(e => e.Id == id)
+                .Select(e => new { e.ManualFilePath, e.CertificateFilePath })
+                .FirstOrDefaultAsync();
+            if (stored == null)
+                return NotFound();
+
+            equipment.ManualFilePath = stored.ManualFilePath;
+            equipment.CertificateFilePath = stored.CertificateFilePath;
+
+            if (!ModelState.IsValid)
+                return View(equipment);
+
+            var newManual = await SaveFileAsync(manualFile, ManualsFolder);
+            var newCertificate = await SaveFileAsync(certificateFile, CertificatesFolder);
+            if (newManual != null) equipment.ManualFilePath = newManual;
+            if (newCertificate != null) equipment.CertificateFilePath = newCertificate;
+
+            try
             {
-                try
-                {
-                    var docsRoot = Path.Combine(Directory.GetCurrentDirectory(), "UserData", "docs");
-
-                    var newManual = await SaveFileAsync(manualFile, docsRoot);
-                    if (newManual != null)
-                    {
-                        DeleteOldFile(equipment.ManualFilePath, docsRoot);
-                        equipment.ManualFilePath = newManual;
-                    }
-
-                    var newCertificate = await SaveFileAsync(certificateFile, docsRoot);
-                    if (newCertificate != null)
-                    {
-                        DeleteOldFile(equipment.CertificateFilePath, docsRoot);
-                        equipment.CertificateFilePath = newCertificate;
-                    }
-
-                    _context.Update(equipment);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!MedicalEquipmentExists(equipment.Id))
-                        return NotFound();
-                    else
-                        throw;
-                }
-                return RedirectToAction(nameof(Index));
+                _context.Update(equipment);
+                await _context.SaveChangesAsync();
             }
-            return View(equipment);
+            catch (Exception ex)
+            {
+                // Сохранение не удалось — убираем только что загруженные файлы, старые не трогаем
+                DeleteDocFile(newManual);
+                DeleteDocFile(newCertificate);
+
+                if (ex is DbUpdateConcurrencyException && !MedicalEquipmentExists(equipment.Id))
+                    return NotFound();
+                throw;
+            }
+
+            // Старые файлы удаляем только ПОСЛЕ успешного сохранения
+            if (newManual != null) DeleteDocFile(stored.ManualFilePath);
+            if (newCertificate != null) DeleteDocFile(stored.CertificateFilePath);
+
+            return RedirectToAction(nameof(Index));
         }
 
         // POST: MedicalEquipment/Delete/5
@@ -134,46 +156,55 @@ namespace MyMvcApp.Controllers
             if (equipment == null)
                 return NotFound();
 
-            var docsRoot = Path.Combine(Directory.GetCurrentDirectory(), "UserData", "docs");
-            DeleteOldFile(equipment.ManualFilePath, docsRoot);
-            DeleteOldFile(equipment.CertificateFilePath, docsRoot);
-
             _context.MedicalEquipments.Remove(equipment);
             await _context.SaveChangesAsync();
+
+            // Файлы удаляем после успешного удаления записи
+            DeleteDocFile(equipment.ManualFilePath);
+            DeleteDocFile(equipment.CertificateFilePath);
 
             return RedirectToAction(nameof(Index));
         }
 
-        // Сохраняет файл в UserData\docs\РЗ\аппар и возвращает относительный путь
-        private static async Task<string?> SaveFileAsync(IFormFile? file, string docsRoot)
+        /// <summary>
+        /// Сохраняет файл в UserData\docs\{subFolder} и возвращает относительный путь
+        /// с прямыми слешами (например "manuals/Паспорт_3f2a9c1d.pdf").
+        /// </summary>
+        private async Task<string?> SaveFileAsync(IFormFile? file, string subFolder)
         {
             if (file == null || file.Length == 0)
                 return null;
 
-            var safeName = Path.GetFileName(file.FileName);
-            var fileName = $"{Path.GetFileNameWithoutExtension(safeName)}_{Guid.NewGuid():N}{Path.GetExtension(safeName)}";
+            var originalName = Path.GetFileName(file.FileName);
+            var baseName = Path.GetFileNameWithoutExtension(originalName);
+            if (baseName.Length > 100) baseName = baseName[..100]; // длинные имена ломают пути Windows
+            var suffix = Guid.NewGuid().ToString("N")[..8];        // защита от одинаковых имён
+            var fileName = $"{baseName}_{suffix}{Path.GetExtension(originalName)}";
 
-            var subFolder = Path.Combine("РЗ", "аппар");
-            var dir = Path.Combine(docsRoot, subFolder);
-            Directory.CreateDirectory(dir);
+            var directory = Path.Combine(_paths.DocsDirectory, subFolder);
+            Directory.CreateDirectory(directory);
 
-            using var stream = new FileStream(Path.Combine(dir, fileName), FileMode.Create);
-            await file.CopyToAsync(stream);
+            await using (var stream = new FileStream(Path.Combine(directory, fileName), FileMode.CreateNew))
+            {
+                await file.CopyToAsync(stream);
+            }
 
-            return Path.Combine(subFolder, fileName);
+            return $"{subFolder}/{fileName}";
         }
 
-        // Удаляет старый файл, если он лежит внутри UserData\docs (защита от случайного удаления чужого пути)
-        private static void DeleteOldFile(string? relativePath, string docsRoot)
+        /// <summary>Удаляет файл, только если он лежит внутри UserData\docs.</summary>
+        private void DeleteDocFile(string? relativePath)
         {
-            if (string.IsNullOrEmpty(relativePath))
+            if (string.IsNullOrWhiteSpace(relativePath))
                 return;
 
+            var docsRoot = Path.GetFullPath(_paths.DocsDirectory) + Path.DirectorySeparatorChar;
             var fullPath = Path.GetFullPath(Path.Combine(docsRoot, relativePath));
-            if (fullPath.StartsWith(docsRoot, StringComparison.OrdinalIgnoreCase) && System.IO.File.Exists(fullPath))
-            {
-                try { System.IO.File.Delete(fullPath); } catch { /* файл занят — оставляем */ }
-            }
+            if (!fullPath.StartsWith(docsRoot, StringComparison.OrdinalIgnoreCase) || !System.IO.File.Exists(fullPath))
+                return;
+
+            try { System.IO.File.Delete(fullPath); }
+            catch { /* файл открыт в другой программе — оставляем */ }
         }
 
         private bool MedicalEquipmentExists(int id)
