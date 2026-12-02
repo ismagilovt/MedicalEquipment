@@ -1,14 +1,8 @@
 #!/usr/bin/env bash
-# Сборка portable-версии для Windows (запуск с флешки). Работает на macOS/Linux.
+# Сборка Windows-версии на macOS/Linux (EnableWindowsTargeting). Запускать exe — только на Windows.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-if [ ! -d Migrations ]; then
-  echo "Нет папки Migrations. Сначала создайте миграцию:"
-  echo "  dotnet tool install --global dotnet-ef   # один раз"
-  echo "  dotnet ef migrations add InitialCreate"
-  exit 1
-fi
 
 OUT=dist/MedicalEquipment
 rm -rf "$OUT" dist/MedicalEquipment-win-x64.zip

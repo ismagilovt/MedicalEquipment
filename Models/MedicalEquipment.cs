@@ -119,7 +119,7 @@ public IFormFile? CertificateFile { get; set; }
     public string? Notes { get; set; }
 
     [StringLength(50000)]
-    [Display(Name = "комплектуюшие")]
+    [Display(Name = "Комплектующие")]
     public string? Komplect { get; set; }
 }
 

@@ -11,3 +11,6 @@ dist/
 *.db-journal
 *.db-wal
 *.db-shm
+
+# Node / Electron (не используется)
+node_modules/
