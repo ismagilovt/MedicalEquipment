@@ -24,40 +24,40 @@ namespace MyMvcApp.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Barcode")
-                        .HasMaxLength(50)
+                        .HasMaxLength(5000)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("CertificateFilePath")
-                        .HasMaxLength(500)
+                        .HasMaxLength(50000)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ClassRisk")
-                        .HasMaxLength(100)
+                        .HasMaxLength(10000)
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime?>("CommissioningDate")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("CountryOfOrigin")
-                        .HasMaxLength(100)
+                        .HasMaxLength(10000)
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime?>("DecommissioningDate")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("InventoryNumber")
-                        .HasMaxLength(50)
+                        .HasMaxLength(5000)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("InventoryType")
-                        .HasMaxLength(100)
+                        .HasMaxLength(10000)
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Komplect")
-                        .HasMaxLength(500)
+                        .HasMaxLength(50000)
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime?>("LastMaintenanceDate")
@@ -68,39 +68,39 @@ namespace MyMvcApp.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("MaintenanceNotes")
-                        .HasMaxLength(500)
+                        .HasMaxLength(50000)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ManualFilePath")
-                        .HasMaxLength(500)
+                        .HasMaxLength(50000)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Manufacturer")
-                        .HasMaxLength(100)
+                        .HasMaxLength(10000)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Model")
-                        .HasMaxLength(100)
+                        .HasMaxLength(10000)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(100)
+                        .HasMaxLength(10000)
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime?>("NextMaintenanceDate")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Notes")
-                        .HasMaxLength(500)
+                        .HasMaxLength(50000)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("OkofCode")
-                        .HasMaxLength(100)
+                        .HasMaxLength(10000)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("RegistrationNumber")
-                        .HasMaxLength(50)
+                        .HasMaxLength(5000)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ResponsiblePerson")
@@ -108,11 +108,11 @@ namespace MyMvcApp.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("SerialNumber")
-                        .HasMaxLength(50)
+                        .HasMaxLength(5000)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("TechnicalSpecification")
-                        .HasMaxLength(1000)
+                        .HasMaxLength(100000)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
