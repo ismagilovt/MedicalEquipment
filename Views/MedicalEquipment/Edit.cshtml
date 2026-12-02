@@ -9,7 +9,7 @@
 
 <div class="row">
     <div class="col-md-8">
-        <form asp-action="Edit">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
             <input type="hidden" asp-for="Id" />
 
             <!-- Общая информация -->
@@ -179,12 +179,20 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label asp-for="ManualFilePath" class="form-label"></label>
-                            <input asp-for="ManualFilePath" class="form-control" placeholder="Файл в UserData\docs, напр. РЭ\аппарат.pdf, или URL" />
+                            @if (!string.IsNullOrEmpty(Model.ManualFilePath))
+                            {
+                                <div class="mb-1 small text-muted">Текущий файл: @Model.ManualFilePath</div>
+                            }
+                            <input type="file" name="manualFile" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" />
                             <span asp-validation-for="ManualFilePath" class="text-danger"></span>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label asp-for="CertificateFilePath" class="form-label"></label>
-                            <input asp-for="CertificateFilePath" class="form-control" placeholder="Файл в UserData\docs, напр. Сертификаты\аппарат.pdf, или URL" />
+                            @if (!string.IsNullOrEmpty(Model.CertificateFilePath))
+                            {
+                                <div class="mb-1 small text-muted">Текущий файл: @Model.CertificateFilePath</div>
+                            }
+                            <input type="file" name="certificateFile" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" />
                             <span asp-validation-for="CertificateFilePath" class="text-danger"></span>
                         </div>
                     </div>
@@ -197,7 +205,7 @@
 
                     <div class="mb-3">
                         <label asp-for="Komplect" class="form-label"></label>
-                        <textarea asp-for="Komplect" class="form-control" rows="4" placeholder="Общие примечания"></textarea>
+                        <textarea asp-for="Komplect" class="form-control" rows="4" placeholder="Комплектация"></textarea>
                         <span asp-validation-for="Komplect" class="text-danger"></span>
                     </div>
                 </div>
