@@ -18,19 +18,19 @@
                 <div class="card-body">
                     <div class="mb-3">
                         <label asp-for="Name" class="form-label"></label>
-                        <input asp-for="Name" class="form-control" />
+                        <input asp-for="Name" class="form-control" required maxlength="200" />
                         <span asp-validation-for="Name" class="text-danger"></span>
                     </div>
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label asp-for="Manufacturer" class="form-label"></label>
-                            <input asp-for="Manufacturer" class="form-control" />
+                            <input asp-for="Manufacturer" class="form-control" required maxlength="200" />
                             <span asp-validation-for="Manufacturer" class="text-danger"></span>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label asp-for="Model" class="form-label"></label>
-                            <input asp-for="Model" class="form-control" />
+                            <input asp-for="Model" class="form-control" required maxlength="200" />
                             <span asp-validation-for="Model" class="text-danger"></span>
                         </div>
                     </div>
@@ -38,12 +38,12 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label asp-for="CountryOfOrigin" class="form-label"></label>
-                            <input asp-for="CountryOfOrigin" class="form-control" />
+                            <input asp-for="CountryOfOrigin" class="form-control" maxlength="100" />
                             <span asp-validation-for="CountryOfOrigin" class="text-danger"></span>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label asp-for="InventoryType" class="form-label"></label>
-                            <input asp-for="InventoryType" class="form-control" placeholder="Например: дефибриллятор, ИВЛ, УЗИ-аппарат" />
+                            <input asp-for="InventoryType" class="form-control" maxlength="100" placeholder="Например: дефибриллятор, ИВЛ, УЗИ-аппарат" />
                             <span asp-validation-for="InventoryType" class="text-danger"></span>
                         </div>
                     </div>
@@ -51,7 +51,7 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label asp-for="ClassRisk" class="form-label"></label>
-                            <select asp-for="ClassRisk" class="form-select">
+                            <select asp-for="ClassRisk" class="form-select" required>
                                 <option value="">-- Выберите класс риска --</option>
                                 <option value="1">1 (низкий риск)</option>
                                 <option value="2а">2а (средний риск)</option>
@@ -62,7 +62,9 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label asp-for="OkofCode" class="form-label"></label>
-                            <input asp-for="OkofCode" class="form-control" placeholder="Код ОКОФ" />
+                            <input asp-for="OkofCode" class="form-control" maxlength="50"
+                                   pattern="[0-9\. ]+" title="Код ОКОФ: цифры и точки, например 330.28.13.23"
+                                   placeholder="Код ОКОФ" />
                             <span asp-validation-for="OkofCode" class="text-danger"></span>
                         </div>
                     </div>
@@ -76,12 +78,18 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label asp-for="RegistrationNumber" class="form-label"></label>
-                            <input asp-for="RegistrationNumber" class="form-control" placeholder="Номер РУ" />
+                            <input asp-for="RegistrationNumber" class="form-control" required maxlength="100"
+                                   pattern="[0-9A-Za-zА-Яа-яЁё\-/\.\№ ]+"
+                                   title="Номер РУ: цифры, буквы, дефис, слеш, точка, №"
+                                   placeholder="Номер РУ" />
                             <span asp-validation-for="RegistrationNumber" class="text-danger"></span>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label asp-for="SerialNumber" class="form-label"></label>
-                            <input asp-for="SerialNumber" class="form-control" placeholder="Заводской номер" />
+                            <input asp-for="SerialNumber" class="form-control" required maxlength="100"
+                                   pattern="[0-9A-Za-zА-Яа-яЁё\-/\.\№ ]+"
+                                   title="Заводской номер: буквы, цифры, дефис, слеш, точка"
+                                   placeholder="Заводской номер" />
                             <span asp-validation-for="SerialNumber" class="text-danger"></span>
                         </div>
                     </div>
@@ -89,12 +97,17 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label asp-for="InventoryNumber" class="form-label"></label>
-                            <input asp-for="InventoryNumber" class="form-control" placeholder="Инвентарный номер МО" />
+                            <input asp-for="InventoryNumber" class="form-control" required maxlength="100"
+                                   pattern="[0-9A-Za-zА-Яа-яЁё\-/\.\№ ]+"
+                                   title="Инвентарный номер: буквы, цифры, дефис, слеш, точка"
+                                   placeholder="Инвентарный номер МО" />
                             <span asp-validation-for="InventoryNumber" class="text-danger"></span>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label asp-for="Barcode" class="form-label"></label>
-                            <input asp-for="Barcode" class="form-control" placeholder="Штрих‑код" />
+                            <input asp-for="Barcode" class="form-control" maxlength="50"
+                                   pattern="[0-9]+" title="Штрих-код: только цифры"
+                                   placeholder="Штрих-код" />
                             <span asp-validation-for="Barcode" class="text-danger"></span>
                         </div>
                     </div>
@@ -108,12 +121,12 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label asp-for="Location" class="form-label"></label>
-                            <input asp-for="Location" class="form-control" placeholder="Кабинет / подразделение" />
+                            <input asp-for="Location" class="form-control" required maxlength="200" placeholder="Кабинет / подразделение" />
                             <span asp-validation-for="Location" class="text-danger"></span>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label asp-for="ResponsiblePerson" class="form-label"></label>
-                            <input asp-for="ResponsiblePerson" class="form-control" placeholder="ФИО ответственного сотрудника" />
+                            <input asp-for="ResponsiblePerson" class="form-control" required maxlength="200" placeholder="ФИО ответственного сотрудника" />
                             <span asp-validation-for="ResponsiblePerson" class="text-danger"></span>
                         </div>
                     </div>
@@ -160,7 +173,7 @@
 
                     <div class="mb-3">
                         <label asp-for="MaintenanceNotes" class="form-label"></label>
-                        <textarea asp-for="MaintenanceNotes" class="form-control" rows="3" placeholder="Примечания по обслуживанию"></textarea>
+                        <textarea asp-for="MaintenanceNotes" class="form-control" rows="3" maxlength="2000" placeholder="Примечания по обслуживанию"></textarea>
                         <span asp-validation-for="MaintenanceNotes" class="text-danger"></span>
                     </div>
                 </div>
@@ -172,7 +185,7 @@
                 <div class="card-body">
                     <div class="mb-3">
                         <label asp-for="TechnicalSpecification" class="form-label"></label>
-                        <textarea asp-for="TechnicalSpecification" class="form-control" rows="3" placeholder="Краткое техническое описание / ТУ"></textarea>
+                        <textarea asp-for="TechnicalSpecification" class="form-control" rows="3" maxlength="2000" placeholder="Краткое техническое описание / ТУ"></textarea>
                         <span asp-validation-for="TechnicalSpecification" class="text-danger"></span>
                     </div>
 
@@ -199,13 +212,13 @@
 
                     <div class="mb-3">
                         <label asp-for="Notes" class="form-label"></label>
-                        <textarea asp-for="Notes" class="form-control" rows="4" placeholder="Общие примечания"></textarea>
+                        <textarea asp-for="Notes" class="form-control" rows="4" maxlength="2000" placeholder="Общие примечания"></textarea>
                         <span asp-validation-for="Notes" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
                         <label asp-for="Komplect" class="form-label"></label>
-                        <textarea asp-for="Komplect" class="form-control" rows="4" placeholder="Комплектация"></textarea>
+                        <textarea asp-for="Komplect" class="form-control" rows="4" maxlength="2000" placeholder="Комплектация"></textarea>
                         <span asp-validation-for="Komplect" class="text-danger"></span>
                     </div>
                 </div>
@@ -220,5 +233,21 @@
 </div>
 
 @section Scripts {
+    <script>
+        document.querySelectorAll('form .form-control, form .form-select, form .form-check-input')
+            .forEach(el => {
+                const update = () => {
+                    if (el.type === 'checkbox' || el.type === 'file') {
+                        if (el.type === 'checkbox') { el.classList.add('filled'); return; }
+                        el.classList.toggle('filled', el.files.length > 0);
+                        return;
+                    }
+                    el.classList.toggle('filled', el.value && el.value.trim() !== '');
+                };
+                el.addEventListener('input', update);
+                el.addEventListener('change', update);
+                update();
+            });
+    </script>
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
 }
