@@ -1,17 +1,47 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <!-- Десктоп-приложение для Windows: окно WinForms + WebView2, внутри — ASP.NET Core MVC -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Позволяет собирать Windows-версию на macOS/Linux (запускать — только на Windows) -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- WinExe: без консольного окна. Выход из программы = закрыть главное окно -->
+    <OutputType>WinExe</OutputType>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>MedicalEquipment</AssemblyName>
+    <RootNamespace>MyMvcApp</RootNamespace>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <ApplicationIcon>maris.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <!-- Portable-сборка для флешки: dotnet publish -c Release -r win-x64 (см. publish.cmd / publish.sh) -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'win-x64'">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- Тримминг ломает EF Core и WinForms в рантайме -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WinForms добавляет глобальные using System.Windows.Forms / System.Drawing.
+         В MVC-коде они дают конфликты имён (View, Control и т.п.), поэтому убираем
+         и подключаем явно только в файлах окна. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.10">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.10" />
+    <!-- TODO: после первой успешной сборки зафиксировать точную версию (см. obj/project.assets.json) -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.*" />
   </ItemGroup>
 
 </Project>
