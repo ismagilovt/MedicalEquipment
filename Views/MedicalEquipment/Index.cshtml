@@ -6,9 +6,17 @@
 
 <h1>@ViewData["Title"]</h1>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Добавить оборудование</a>
-</p>
+
+<div class="mb-3 d-flex gap-2">
+    <a asp-action="Create" class="btn btn-primary">
+        Добавить оборудование
+    </a>
+
+    <button type="button" id="exportExcel" class="btn btn-success">
+        <i class="bi bi-file-earmark-excel"></i>
+        Экспорт в Excel
+    </button>
+</div>
 
 <div class="mb-3">
     <input type="text" id="tableSearch" class="form-control"
@@ -53,7 +61,11 @@
 </table>
 
 @section Scripts {
+    <!-- Библиотека для создания Excel-файлов -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
     <script>
+        // Поиск по таблице
         document.getElementById('tableSearch').addEventListener('input', function () {
             var query = this.value.trim().toLowerCase();
 
@@ -62,5 +74,64 @@
                 row.style.display = text.indexOf(query) !== -1 ? '' : 'none';
             });
         });
+
+        // Экспорт в Excel
+        document.getElementById('exportExcel').addEventListener('click', function () {
+            if (typeof XLSX === 'undefined') {
+                alert('Не удалось загрузить библиотеку Excel. Проверьте подключение к интернету.');
+                return;
+            }
+
+            var table = document.getElementById('equipmentTable');
+
+            // Заголовки без столбца "Действия"
+            var headers = Array.from(table.querySelectorAll('thead th'))
+                .slice(0, -1)
+                .map(th => th.innerText.trim());
+
+            var data = [headers];
+
+            // Берём только видимые строки
+            table.querySelectorAll('tbody tr').forEach(function (row) {
+                if (row.style.display === 'none') return;
+
+                var cells = Array.from(row.querySelectorAll('td'))
+                    .slice(0, -1)
+                    .map(td => td.innerText.trim());
+
+                data.push(cells);
+            });
+
+            if (data.length === 1) {
+                alert('Нет записей для экспорта.');
+                return;
+            }
+
+            var worksheet = XLSX.utils.aoa_to_sheet(data);
+
+            // Автоматическая ширина столбцов
+            worksheet['!cols'] = headers.map((header, index) => {
+                var maxLength = Math.max(
+                    header.length,
+                    ...data.slice(1).map(row => String(row[index] || '').length)
+                );
+
+                return { wch: Math.min(maxLength + 3, 40) };
+            });
+
+            var workbook = XLSX.utils.book_new();
+
+            XLSX.utils.book_append_sheet(
+                workbook,
+                worksheet,
+                'Медоборудование'
+            );
+
+            XLSX.writeFile(
+                workbook,
+                'Медицинское_оборудование.xlsx'
+            );
+        });
     </script>
 }
+
