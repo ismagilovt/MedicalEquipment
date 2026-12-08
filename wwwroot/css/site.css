@@ -29,3 +29,36 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+/* ===== Подсветка валидации ===== */
+
+/* Пустое ОБЯЗАТЕЛЬНОЕ поле — жёлтое */
+input:required:not(.filled),
+textarea:required:not(.filled),
+select:required:not(.filled) {
+    background-color: #fff3cd;
+}
+
+/* Заполненное обязательное поле — зелёное */
+input:required.filled,
+textarea:required.filled,
+select:required.filled {
+    background-color: #d1e7dd;
+}
+
+/* Заполненное необязательное поле — тоже зелёное */
+input.filled:not(:required),
+textarea.filled:not(:required),
+select.filled:not(:required) {
+    background-color: #d1e7dd;
+}
+
+/* Ошибка формата после ввода — красная рамка */
+.form-control:user-invalid,
+.form-select:user-invalid {
+    border-color: #dc3545 !important;
+}
+
+.form-control:not(.filled):not([type="file"]) {
+    background-color: #fff3cd;
+}
+

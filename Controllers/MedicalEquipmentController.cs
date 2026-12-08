@@ -7,20 +7,26 @@ namespace MyMvcApp.Controllers
 {
     public class MedicalEquipmentController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        // Подпапки внутри UserData\docs
+        private const string ManualsFolder = "manuals";
+        private const string CertificatesFolder = "certificates";
 
-        public MedicalEquipmentController(ApplicationDbContext context)
+        private readonly ApplicationDbContext _context;
+        private readonly AppPaths _paths;
+
+        public MedicalEquipmentController(ApplicationDbContext context, AppPaths paths)
         {
             _context = context;
+            _paths = paths;
         }
 
         // GET: MedicalEquipment
         public async Task<IActionResult> Index()
         {
-            // Фильтруем только активное оборудование (не списанное)
-            var equipmentList = await _context.MedicalEquipments
-               // .Where(e => e.DecommissioningDate == null)
-                .ToListAsync();
+            var russian = StringComparer.Create(new System.Globalization.CultureInfo("ru-RU"), ignoreCase: true);
+            var equipmentList = (await _context.MedicalEquipments.AsNoTracking().ToListAsync())
+                .OrderBy(e => e.Name, russian)
+                .ToList();
 
             return View(equipmentList);
         }
@@ -47,16 +53,30 @@ namespace MyMvcApp.Controllers
         // POST: MedicalEquipment/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Name,Brand,Model, RegistrationNumber,Location,IsMeasurementDevice,MeasurementDeviceRegistrationNumber,MaintenanceDate,MaintenanceDocument,NextMaintenanceDate,DecommissioningDate,TechnicalSpecification,ClassRisk,OkofCode,InventoryNumber,SerialNumber,Barcode,InventoryType,Manufacturer,CountryOfOrigin,ResponsiblePerson,MaintenanceNotes,ManualFilePath,CertificateFilePath,Notes")] MedicalEquipment equipment)
+        public async Task<IActionResult> Create(
+            [Bind("Name,Komplect,Manufacturer,Model,CountryOfOrigin,InventoryType,RegistrationNumber,SerialNumber,InventoryNumber,Barcode,ClassRisk,OkofCode,TechnicalSpecification,CommissioningDate,DecommissioningDate,Location,ResponsiblePerson,LastMaintenanceDate,NextMaintenanceDate,MaintenanceNotes,IsActive,Notes")] MedicalEquipment equipment,
+            IFormFile? manualFile,
+            IFormFile? certificateFile)
         {
-           Console.WriteLine(equipment);
-            //if (ModelState.IsValid)
-           // {
+            if (!ModelState.IsValid)
+                return View(equipment);
+
+            equipment.ManualFilePath = await SaveFileAsync(manualFile, ManualsFolder);
+            equipment.CertificateFilePath = await SaveFileAsync(certificateFile, CertificatesFolder);
+
+            try
+            {
                 _context.Add(equipment);
                 await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            //}
-            return View(equipment);
+            }
+            catch
+            {
+                // Запись не сохранилась — не оставляем «осиротевшие» файлы
+                DeleteDocFile(equipment.ManualFilePath);
+                DeleteDocFile(equipment.CertificateFilePath);
+                throw;
+            }
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: MedicalEquipment/Edit/5
@@ -73,52 +93,123 @@ namespace MyMvcApp.Controllers
         }
 
         // POST: MedicalEquipment/Edit/5
+        // Пути к файлам НЕ принимаются из формы (их нет в Bind): берём текущие из базы.
+        // Иначе любое сохранение без нового файла затирало бы ссылки на РЭ и сертификат.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Manufacturer,Model,CountryOfOrigin,InventoryType,RegistrationNumber,SerialNumber,InventoryNumber,Barcode,ClassRisk,OkofCode,TechnicalSpecification,CommissioningDate,DecommissioningDate,Location,ResponsiblePerson,LastMaintenanceDate,NextMaintenanceDate,MaintenanceNotes,ManualFilePath,CertificateFilePath,IsActive,Notes")] MedicalEquipment equipment)
+        public async Task<IActionResult> Edit(
+            int id,
+            [Bind("Id,Name,Komplect,Manufacturer,Model,CountryOfOrigin,InventoryType,RegistrationNumber,SerialNumber,InventoryNumber,Barcode,ClassRisk,OkofCode,TechnicalSpecification,CommissioningDate,DecommissioningDate,Location,ResponsiblePerson,LastMaintenanceDate,NextMaintenanceDate,MaintenanceNotes,IsActive,Notes")] MedicalEquipment equipment,
+            IFormFile? manualFile,
+            IFormFile? certificateFile)
         {
             if (id != equipment.Id)
                 return NotFound();
 
-            if (ModelState.IsValid)
+            var stored = await _context.MedicalEquipments.AsNoTracking()
+                .Where(e => e.Id == id)
+                .Select(e => new { e.ManualFilePath, e.CertificateFilePath })
+                .FirstOrDefaultAsync();
+            if (stored == null)
+                return NotFound();
+
+            equipment.ManualFilePath = stored.ManualFilePath;
+            equipment.CertificateFilePath = stored.CertificateFilePath;
+
+            if (!ModelState.IsValid)
+                return View(equipment);
+
+            var newManual = await SaveFileAsync(manualFile, ManualsFolder);
+            var newCertificate = await SaveFileAsync(certificateFile, CertificatesFolder);
+            if (newManual != null) equipment.ManualFilePath = newManual;
+            if (newCertificate != null) equipment.CertificateFilePath = newCertificate;
+
+            try
             {
-                try
-                {
-                    _context.Update(equipment);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!MedicalEquipmentExists(equipment.Id))
-                        return NotFound();
-                    else
-                        throw;
-                }
-                return RedirectToAction(nameof(Index));
+                _context.Update(equipment);
+                await _context.SaveChangesAsync();
             }
-            return View(equipment);
+            catch (Exception ex)
+            {
+                // Сохранение не удалось — убираем только что загруженные файлы, старые не трогаем
+                DeleteDocFile(newManual);
+                DeleteDocFile(newCertificate);
+
+                if (ex is DbUpdateConcurrencyException && !MedicalEquipmentExists(equipment.Id))
+                    return NotFound();
+                throw;
+            }
+
+            // Старые файлы удаляем только ПОСЛЕ успешного сохранения
+            if (newManual != null) DeleteDocFile(stored.ManualFilePath);
+            if (newCertificate != null) DeleteDocFile(stored.CertificateFilePath);
+
+            return RedirectToAction(nameof(Index));
         }
 
-       
+        // POST: MedicalEquipment/Delete/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var equipment = await _context.MedicalEquipments.FindAsync(id);
+            if (equipment == null)
+                return NotFound();
 
-       // POST: MedicalEquipment/Delete/5
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(int id)
-    {
-        var equipment = await _context.MedicalEquipments.FindAsync(id);
-        if (equipment == null)
-            return NotFound();
+            _context.MedicalEquipments.Remove(equipment);
+            await _context.SaveChangesAsync();
 
-        _context.MedicalEquipments.Remove(equipment);
-        await _context.SaveChangesAsync();
+            // Файлы удаляем после успешного удаления записи
+            DeleteDocFile(equipment.ManualFilePath);
+            DeleteDocFile(equipment.CertificateFilePath);
 
-        return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index));
+        }
+
+        /// <summary>
+        /// Сохраняет файл в UserData\docs\{subFolder} и возвращает относительный путь
+        /// с прямыми слешами (например "manuals/Паспорт_3f2a9c1d.pdf").
+        /// </summary>
+        private async Task<string?> SaveFileAsync(IFormFile? file, string subFolder)
+        {
+            if (file == null || file.Length == 0)
+                return null;
+
+            var originalName = Path.GetFileName(file.FileName);
+            var baseName = Path.GetFileNameWithoutExtension(originalName);
+            if (baseName.Length > 100) baseName = baseName[..100]; // длинные имена ломают пути Windows
+            var suffix = Guid.NewGuid().ToString("N")[..8];        // защита от одинаковых имён
+            var fileName = $"{baseName}_{suffix}{Path.GetExtension(originalName)}";
+
+            var directory = Path.Combine(_paths.DocsDirectory, subFolder);
+            Directory.CreateDirectory(directory);
+
+            await using (var stream = new FileStream(Path.Combine(directory, fileName), FileMode.CreateNew))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            return $"{subFolder}/{fileName}";
+        }
+
+        /// <summary>Удаляет файл, только если он лежит внутри UserData\docs.</summary>
+        private void DeleteDocFile(string? relativePath)
+        {
+            if (string.IsNullOrWhiteSpace(relativePath))
+                return;
+
+            var docsRoot = Path.GetFullPath(_paths.DocsDirectory) + Path.DirectorySeparatorChar;
+            var fullPath = Path.GetFullPath(Path.Combine(docsRoot, relativePath));
+            if (!fullPath.StartsWith(docsRoot, StringComparison.OrdinalIgnoreCase) || !System.IO.File.Exists(fullPath))
+                return;
+
+            try { System.IO.File.Delete(fullPath); }
+            catch { /* файл открыт в другой программе — оставляем */ }
+        }
+
+        private bool MedicalEquipmentExists(int id)
+        {
+            return _context.MedicalEquipments.Any(e => e.Id == id);
+        }
     }
-
-    private bool MedicalEquipmentExists(int id)
-    {
-        return _context.MedicalEquipments.Any(e => e.Id == id);
-    }
-}
 }

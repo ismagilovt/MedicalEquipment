@@ -1,16 +1,118 @@
 @model IEnumerable<MyMvcApp.Models.MedicalEquipment>
 
 @{
-    ViewData["Title"] = "Список медицинского оборудования малый";
+    ViewData["Title"] = "Медицинское оборудование";
+    var equipment = Model?.ToList() ?? new List<MyMvcApp.Models.MedicalEquipment>();
+
+    var manufacturers = equipment
+        .Select(x => x.Manufacturer?.Trim())
+        .Where(x => !string.IsNullOrWhiteSpace(x))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(x => x)
+        .ToList();
+
+    var models = equipment
+        .Select(x => x.Model?.Trim())
+        .Where(x => !string.IsNullOrWhiteSpace(x))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(x => x)
+        .ToList();
+
+    var locations = equipment
+        .Select(x => x.Location?.Trim())
+        .Where(x => !string.IsNullOrWhiteSpace(x))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(x => x)
+        .ToList();
 }
 
 <h1>@ViewData["Title"]</h1>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Добавить оборудование</a>
-</p>
+<div class="mb-3 d-flex flex-wrap gap-2">
+    <a asp-action="Create" class="btn btn-primary">
+        Добавить оборудование
+    </a>
 
-<table class="table table-striped table-hover">
+    <button type="button" id="exportExcel" class="btn btn-success">
+        <i class="bi bi-file-earmark-excel"></i>
+        Экспорт в Excel
+    </button>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>Фильтры</strong>
+        <button type="button" id="resetFilters" class="btn btn-sm btn-outline-secondary">
+            Сбросить
+        </button>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-12 col-md-6 col-lg-4">
+                <label for="filterName" class="form-label">Наименование</label>
+                <input type="search" id="filterName" class="form-control"
+                       placeholder="Введите название оборудования..." />
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <label for="filterManufacturer" class="form-label">Производитель</label>
+                <select id="filterManufacturer" class="form-select">
+                    <option value="">Все производители</option>
+                    @foreach (var manufacturer in manufacturers)
+                    {
+                        <option value="@manufacturer">@manufacturer</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <label for="filterModel" class="form-label">Модель</label>
+                <select id="filterModel" class="form-select">
+                    <option value="">Все модели</option>
+                    @foreach (var modelName in models)
+                    {
+                        <option value="@modelName">@modelName</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <label for="filterLocation" class="form-label">Кабинет / местоположение</label>
+                <select id="filterLocation" class="form-select">
+                    <option value="">Все кабинеты</option>
+                    @foreach (var location in locations)
+                    {
+                        <option value="@location">@location</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <label for="filterStatus" class="form-label">Статус</label>
+                <select id="filterStatus" class="form-select">
+                    <option value="">Все статусы</option>
+                    <option value="true">В эксплуатации</option>
+                    <option value="false">Не эксплуатируется</option>
+                </select>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <label class="form-label">Дата планового ТО</label>
+                <div class="input-group">
+                    <input type="date" id="filterDateFrom" class="form-control"
+                           aria-label="Дата планового ТО с" />
+                    <span class="input-group-text">—</span>
+                    <input type="date" id="filterDateTo" class="form-control"
+                           aria-label="Дата планового ТО по" />
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3 text-muted small" id="filterResult" aria-live="polite"></div>
+    </div>
+</div>
+
+<table class="table table-striped table-hover" id="equipmentTable">
     <thead>
         <tr>
             <th>@Html.DisplayNameFor(model => model.Name)</th>
@@ -23,9 +125,14 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var item in Model)
+        @foreach (var item in equipment)
         {
-            <tr>
+            <tr data-name="@item.Name"
+                data-manufacturer="@item.Manufacturer"
+                data-model="@item.Model"
+                data-location="@item.Location"
+                data-active="@item.IsActive.ToString().ToLowerInvariant()"
+                data-maintenance-date="@(item.NextMaintenanceDate?.ToString("yyyy-MM-dd") ?? "")">
                 <td>@Html.DisplayFor(modelItem => item.Name)</td>
                 <td>@Html.DisplayFor(modelItem => item.Manufacturer)</td>
                 <td>@Html.DisplayFor(modelItem => item.Model)</td>
@@ -33,17 +140,129 @@
                 <td>@(item.IsActive ? "Да" : "Нет")</td>
                 <td>@Html.DisplayFor(modelItem => item.NextMaintenanceDate)</td>
                 <td>
-    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Подробнее</a>
-    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Изменить</a>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Подробнее</a>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Изменить</a>
 
-    <form asp-action="Delete" asp-route-id="@item.Id" method="post"
-          onsubmit="return confirmDelete('@item.Name')" style="display:inline;">
-        @Html.AntiForgeryToken()
-        <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
-    </form>
-</td>
-
+                    <form asp-action="Delete" asp-route-id="@item.Id" method="post"
+                          data-name="@item.Name" onsubmit="return confirmDelete(this.dataset.name)" style="display:inline;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                    </form>
+                </td>
             </tr>
         }
     </tbody>
 </table>
+
+@section Scripts {
+    <!-- Библиотека для создания Excel-файлов -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <script>
+        const filterElements = {
+            name: document.getElementById('filterName'),
+            manufacturer: document.getElementById('filterManufacturer'),
+            model: document.getElementById('filterModel'),
+            location: document.getElementById('filterLocation'),
+            status: document.getElementById('filterStatus'),
+            dateFrom: document.getElementById('filterDateFrom'),
+            dateTo: document.getElementById('filterDateTo')
+        };
+
+        const equipmentRows = Array.from(
+            document.querySelectorAll('#equipmentTable tbody tr')
+        );
+
+        const normalize = value => (value || '').trim().toLocaleLowerCase('ru');
+
+        function applyFilters() {
+            const name = normalize(filterElements.name.value);
+            const manufacturer = normalize(filterElements.manufacturer.value);
+            const model = normalize(filterElements.model.value);
+            const location = normalize(filterElements.location.value);
+            const status = filterElements.status.value;
+            const dateFrom = filterElements.dateFrom.value;
+            const dateTo = filterElements.dateTo.value;
+
+            let visibleCount = 0;
+
+            equipmentRows.forEach(row => {
+                const matches =
+                    normalize(row.dataset.name).includes(name) &&
+                    (!manufacturer || normalize(row.dataset.manufacturer) === manufacturer) &&
+                    (!model || normalize(row.dataset.model) === model) &&
+                    (!location || normalize(row.dataset.location) === location) &&
+                    (!status || row.dataset.active === status) &&
+                    (!dateFrom || (row.dataset.maintenanceDate && row.dataset.maintenanceDate >= dateFrom)) &&
+                    (!dateTo || (row.dataset.maintenanceDate && row.dataset.maintenanceDate <= dateTo));
+
+                row.style.display = matches ? '' : 'none';
+
+                if (matches) visibleCount++;
+            });
+
+            document.getElementById('filterResult').textContent =
+                'Показано записей: ' + visibleCount + ' из ' + equipmentRows.length;
+        }
+
+        Object.values(filterElements).forEach(element => {
+            element.addEventListener('input', applyFilters);
+            element.addEventListener('change', applyFilters);
+        });
+
+        document.getElementById('resetFilters').addEventListener('click', function () {
+            Object.values(filterElements).forEach(element => {
+                element.value = '';
+            });
+
+            applyFilters();
+        });
+
+        // Экспортирует только строки, оставшиеся после применения фильтров.
+        document.getElementById('exportExcel').addEventListener('click', function () {
+            if (typeof XLSX === 'undefined') {
+                alert('Не удалось загрузить библиотеку Excel. Проверьте подключение к интернету.');
+                return;
+            }
+
+            const table = document.getElementById('equipmentTable');
+            const headers = Array.from(table.querySelectorAll('thead th'))
+                .slice(0, -1)
+                .map(th => th.innerText.trim());
+
+            const data = [headers];
+
+            table.querySelectorAll('tbody tr').forEach(function (row) {
+                if (row.style.display === 'none') return;
+
+                const cells = Array.from(row.querySelectorAll('td'))
+                    .slice(0, -1)
+                    .map(td => td.innerText.trim());
+
+                data.push(cells);
+            });
+
+            if (data.length === 1) {
+                alert('Нет записей для экспорта.');
+                return;
+            }
+
+            const worksheet = XLSX.utils.aoa_to_sheet(data);
+
+            worksheet['!cols'] = headers.map((header, index) => {
+                const maxLength = Math.max(
+                    header.length,
+                    ...data.slice(1).map(row => String(row[index] || '').length)
+                );
+
+                return { wch: Math.min(maxLength + 3, 40) };
+            });
+
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Медоборудование');
+            XLSX.writeFile(workbook, 'Медицинское_оборудование.xlsx');
+        });
+
+        applyFilters();
+    </script>
+}

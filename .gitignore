@@ -1,25 +1,20 @@
-
-# Build artifacts and dependencies
+﻿# Build artifacts
 bin/
 obj/
-node_modules/
-
-# Generated files
-bin/
-obj/
+publish/
 dist/
+
+# IDE files
+.vs/
+.idea/
+*.user
+
+# Dependencies
 node_modules/
 
 # User data and databases
 UserData/
 *.db
-
-# Generated files
-bin/
-obj/
-dist/
-node_modules/
-
-# User data and databases
-UserData/
-*.db
+*.db-journal
+*.db-wal
+*.db-shm

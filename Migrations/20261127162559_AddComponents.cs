@@ -5,24 +5,25 @@
 namespace MyMvcApp.Migrations
 {
     /// <inheritdoc />
-    public partial class InventoryType : Migration
+    public partial class AddComponents : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.RenameColumn(
-                name: "Type",
+            migrationBuilder.AddColumn<string>(
+                name: "Komplect",
                 table: "medical_equipment",
-                newName: "InventoryType");
+                type: "TEXT",
+                maxLength: 500,
+                nullable: true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.RenameColumn(
-                name: "InventoryType",
-                table: "medical_equipment",
-                newName: "Type");
+            migrationBuilder.DropColumn(
+                name: "Komplect",
+                table: "medical_equipment");
         }
     }
 }
