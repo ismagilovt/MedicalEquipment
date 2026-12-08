@@ -1,0 +1,25 @@
+
+# Build artifacts and dependencies
+bin/
+obj/
+node_modules/
+
+# Generated files
+bin/
+obj/
+dist/
+node_modules/
+
+# User data and databases
+UserData/
+*.db
+
+# Generated files
+bin/
+obj/
+dist/
+node_modules/
+
+# User data and databases
+UserData/
+*.db
