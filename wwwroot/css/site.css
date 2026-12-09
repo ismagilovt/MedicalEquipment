@@ -62,3 +62,17 @@ select.filled:not(:required) {
     background-color: #fff3cd;
 }
 
+
+
+/* Увеличенная галочка статуса эксплуатации */
+.status-checkbox {
+    width: 1.6em;
+    height: 1.6em;
+    cursor: pointer;
+    vertical-align: middle;
+}
+.status-checkbox + .form-check-label {
+    margin-left: .35rem;
+    font-weight: 600;
+    cursor: pointer;
+}
