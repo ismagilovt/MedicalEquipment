@@ -54,10 +54,20 @@ namespace MyMvcApp.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
-            [Bind("Name,Komplect,Manufacturer,Model,CountryOfOrigin,InventoryType,RegistrationNumber,SerialNumber,InventoryNumber,Barcode,ClassRisk,OkofCode,TechnicalSpecification,CommissioningDate,DecommissioningDate,Location,ResponsiblePerson,LastMaintenanceDate,NextMaintenanceDate,MaintenanceNotes,IsActive,Notes")] MedicalEquipment equipment,
+            [Bind("Name,Komplect,Manufacturer,Model,CountryOfOrigin,InventoryType,RegistrationNumber,SerialNumber,InventoryNumber,Barcode,ClassRisk,OkofCode,TechnicalSpecification,ReleaseDate,CommissioningDate,DecommissioningDate,Location,ResponsiblePerson,LastMaintenanceDate,NextMaintenanceDate,MaintenanceNotes,IsActive,Notes")] MedicalEquipment equipment,
             IFormFile? manualFile,
             IFormFile? certificateFile)
         {
+            if (!string.IsNullOrWhiteSpace(equipment.InventoryNumber))
+            {
+                equipment.InventoryNumber = equipment.InventoryNumber.Trim();
+                var normalizedNumber = equipment.InventoryNumber.ToLower();
+                var inventoryNumberExists = await _context.MedicalEquipments
+                    .AnyAsync(e => e.InventoryNumber != null && e.InventoryNumber.Trim().ToLower() == normalizedNumber);
+                if (inventoryNumberExists)
+                    ModelState.AddModelError(nameof(equipment.InventoryNumber), "Оборудование с таким инвентарным номером уже существует.");
+            }
+
             if (!ModelState.IsValid)
                 return View(equipment);
 
@@ -115,6 +125,16 @@ namespace MyMvcApp.Controllers
 
             equipment.ManualFilePath = stored.ManualFilePath;
             equipment.CertificateFilePath = stored.CertificateFilePath;
+
+            if (!string.IsNullOrWhiteSpace(equipment.InventoryNumber))
+            {
+                equipment.InventoryNumber = equipment.InventoryNumber.Trim();
+                var normalizedNumber = equipment.InventoryNumber.ToLower();
+                var inventoryNumberExists = await _context.MedicalEquipments
+                    .AnyAsync(e => e.Id != id && e.InventoryNumber != null && e.InventoryNumber.Trim().ToLower() == normalizedNumber);
+                if (inventoryNumberExists)
+                    ModelState.AddModelError(nameof(equipment.InventoryNumber), "Оборудование с таким инвентарным номером уже существует.");
+            }
 
             if (!ModelState.IsValid)
                 return View(equipment);
