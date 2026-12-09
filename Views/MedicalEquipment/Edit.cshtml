@@ -119,12 +119,12 @@
                 <div class="card-header">Эксплуатация и местоположение</div>
                 <div class="card-body">
                     <div class="row">
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-4 mb-3">
                             <label asp-for="Location" class="form-label"></label>
                             <input asp-for="Location" class="form-control" required maxlength="200" placeholder="Кабинет / подразделение" />
                             <span asp-validation-for="Location" class="text-danger"></span>
                         </div>
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-4 mb-3">
                             <label asp-for="ResponsiblePerson" class="form-label"></label>
                             <input asp-for="ResponsiblePerson" class="form-control" required maxlength="200" placeholder="ФИО ответственного сотрудника" />
                             <span asp-validation-for="ResponsiblePerson" class="text-danger"></span>
@@ -132,17 +132,17 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-4 mb-3">
                             <label asp-for="ReleaseDate" class="form-label"></label>
                             <input asp-for="ReleaseDate" type="date" class="form-control" />
                             <span asp-validation-for="ReleaseDate" class="text-danger"></span>
                         </div>
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-4 mb-3">
                             <label asp-for="CommissioningDate" class="form-label"></label>
                             <input asp-for="CommissioningDate" type="date" class="form-control" />
                             <span asp-validation-for="CommissioningDate" class="text-danger"></span>
                         </div>
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-4 mb-3">
                             <label asp-for="DecommissioningDate" class="form-label"></label>
                             <input asp-for="DecommissioningDate" type="date" class="form-control" />
                             <span asp-validation-for="DecommissioningDate" class="text-danger"></span>
