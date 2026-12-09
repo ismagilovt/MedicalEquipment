@@ -38,6 +38,9 @@ namespace MyMvcApp.Migrations
                     b.Property<DateTime?>("CommissioningDate")
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("ReleaseDate")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("CountryOfOrigin")
                         .HasMaxLength(10000)
                         .HasColumnType("TEXT");
