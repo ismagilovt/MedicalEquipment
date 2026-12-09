@@ -98,6 +98,11 @@
             <!-- Эксплуатация -->
             <div class="row">
                 <div class="col-md-4 mb-3">
+                    <label asp-for="ReleaseDate" class="control-label"></label>
+                    <input asp-for="ReleaseDate" type="date" class="form-control" />
+                    <span asp-validation-for="ReleaseDate" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
                     <label asp-for="CommissioningDate" class="control-label"></label>
                     <input asp-for="CommissioningDate" type="date" class="form-control" />
                     <span asp-validation-for="CommissioningDate" class="text-danger"></span>
@@ -153,7 +158,7 @@
             </div>
 
             <div class="form-check mb-3">
-                <input asp-for="IsActive" class="form-check-input" />
+                <input asp-for="IsActive" class="form-check-input status-checkbox" />
                 <label asp-for="IsActive" class="form-check-label"></label>
             </div>
 
