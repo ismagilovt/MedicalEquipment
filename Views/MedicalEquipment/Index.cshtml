@@ -163,7 +163,21 @@
                 data-model="@item.Model"
                 data-location="@item.Location"
                 data-active="@item.IsActive.ToString().ToLowerInvariant()"
-                data-maintenance-date="@(item.NextMaintenanceDate?.ToString("yyyy-MM-dd") ?? "")">
+                data-maintenance-date="@(item.NextMaintenanceDate?.ToString("yyyy-MM-dd") ?? "")"
+                data-country-of-origin="@item.CountryOfOrigin"
+                data-serial-number="@item.SerialNumber"
+                data-barcode="@item.Barcode"
+                data-class-risk="@item.ClassRisk"
+                data-okof-code="@item.OkofCode"
+                data-technical-specification="@item.TechnicalSpecification"
+                data-release-date="@(item.ReleaseDate?.ToString("yyyy-MM-dd") ?? "")"
+                data-commissioning-date="@(item.CommissioningDate?.ToString("yyyy-MM-dd") ?? "")"
+                data-decommissioning-date="@(item.DecommissioningDate?.ToString("yyyy-MM-dd") ?? "")"
+                data-responsible-person="@item.ResponsiblePerson"
+                data-last-maintenance-date="@(item.LastMaintenanceDate?.ToString("yyyy-MM-dd") ?? "")"
+                data-maintenance-notes="@item.MaintenanceNotes"
+                data-komplect="@item.Komplect"
+                data-notes="@item.Notes">
                 <td>@Html.DisplayFor(modelItem => item.Name)</td>
                 <td>@Html.DisplayFor(modelItem => item.Manufacturer)</td>
                 <td>@Html.DisplayFor(modelItem => item.Model)</td>
@@ -265,15 +279,41 @@
                 return;
             }
 
-            // Первый столбец определяется по первому заполненному фильтру данных.
-            // Остальные активные фильтры продолжают сужать список выгружаемых записей.
+            // Без фильтров выгружаем все записи и все основные поля оборудования.
+            const anyFilterActive = Object.values(filterElements).some(element => Boolean(element.value.trim()));
+            const allDataFields = [
+                ['Наименование', 'name'],
+                ['Тип/вид', 'inventoryType'],
+                ['Инвентарный номер', 'inventoryNumber'],
+                ['Номер РУ', 'registrationNumber'],
+                ['Заводской номер', 'serialNumber'],
+                ['Штрихкод', 'barcode'],
+                ['Производитель', 'manufacturer'],
+                ['Модель', 'model'],
+                ['Страна производства', 'countryOfOrigin'],
+                ['Класс риска', 'classRisk'],
+                ['Код ОКОФ', 'okofCode'],
+                ['Краткое техописание', 'technicalSpecification'],
+                ['Дата выпуска', 'releaseDate'],
+                ['Дата ввода в эксплуатацию', 'commissioningDate'],
+                ['Дата списания', 'decommissioningDate'],
+                ['Подразделение/кабинет', 'location'],
+                ['Ответственный сотрудник', 'responsiblePerson'],
+                ['Дата последнего ТО', 'lastMaintenanceDate'],
+                ['Дата планового ТО', 'maintenanceDate'],
+                ['Примечания по обслуживанию', 'maintenanceNotes'],
+                ['Комплектующие', 'komplect'],
+                ['В эксплуатации', 'active'],
+                ['Общие примечания', 'notes']
+            ];
+
             const exportFields = [
-                { element: filterElements.registrationNumber, key: 'registrationNumber', title: 'Регистрационное удостоверение' },
+                { element: filterElements.registrationNumber, key: 'registrationNumber', title: 'Номер РУ' },
                 { element: filterElements.inventoryNumber, key: 'inventoryNumber', title: 'Инвентарный номер' },
-                { element: filterElements.inventoryType, key: 'inventoryType', title: 'Тип оборудования' },
+                { element: filterElements.inventoryType, key: 'inventoryType', title: 'Тип/вид' },
                 { element: filterElements.manufacturer, key: 'manufacturer', title: 'Производитель' },
                 { element: filterElements.model, key: 'model', title: 'Модель' },
-                { element: filterElements.location, key: 'location', title: 'Кабинет / местоположение' },
+                { element: filterElements.location, key: 'location', title: 'Подразделение/кабинет' },
                 { element: filterElements.status, key: 'active', title: 'Статус' },
                 { element: filterElements.dateFrom.value || filterElements.dateTo.value ? filterElements.dateFrom : null, key: 'maintenanceDate', title: 'Дата планового ТО' }
             ];
@@ -284,22 +324,26 @@
                     : Boolean(field.element.value.trim()))
             );
 
-            if (!selectedField) {
-                alert('Сначала выберите тип данных для первого столбца: инвентарный номер, этаж/кабинет, производителя, модель и т. д.');
-                return;
-            }
-
-            const data = [[selectedField.title, 'Наименование']];
             const table = document.getElementById('equipmentTable');
+            const data = anyFilterActive
+                ? [[selectedField?.title || 'Наименование', 'Наименование']]
+                : [allDataFields.map(field => field[0])];
 
             table.querySelectorAll('tbody tr').forEach(function (row) {
                 if (row.style.display === 'none') return;
 
-                let value = row.dataset[selectedField.key] || '';
-                if (selectedField.key === 'active') {
-                    value = value === 'true' ? 'В эксплуатации' : 'Не эксплуатируется';
+                if (!anyFilterActive) {
+                    data.push(allDataFields.map(field => {
+                        const value = row.dataset[field[1]] || '';
+                        if (field[1] === 'active') return value === 'true' ? 'Да' : 'Нет';
+                        return value.trim();
+                    }));
+                    return;
                 }
 
+                const value = selectedField
+                    ? (row.dataset[selectedField.key] || '')
+                    : (row.dataset.name || '');
                 data.push([value.trim(), (row.dataset.name || '').trim()]);
             });
 
