@@ -61,9 +61,12 @@ namespace MyMvcApp.Controllers
             if (!string.IsNullOrWhiteSpace(equipment.InventoryNumber))
             {
                 equipment.InventoryNumber = equipment.InventoryNumber.Trim();
-                var normalizedNumber = equipment.InventoryNumber.ToLower();
-                var inventoryNumberExists = await _context.MedicalEquipments
-                    .AnyAsync(e => e.InventoryNumber != null && e.InventoryNumber.Trim().ToLower() == normalizedNumber);
+                var existingNumbers = await _context.MedicalEquipments.AsNoTracking()
+                    .Where(e => e.InventoryNumber != null)
+                    .Select(e => e.InventoryNumber)
+                    .ToListAsync();
+                var inventoryNumberExists = existingNumbers.Any(number =>
+                    string.Equals(number?.Trim(), equipment.InventoryNumber, StringComparison.OrdinalIgnoreCase));
                 if (inventoryNumberExists)
                     ModelState.AddModelError(nameof(equipment.InventoryNumber), "Оборудование с таким инвентарным номером уже существует.");
             }
@@ -109,7 +112,7 @@ namespace MyMvcApp.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
             int id,
-            [Bind("Id,Name,Komplect,Manufacturer,Model,CountryOfOrigin,InventoryType,RegistrationNumber,SerialNumber,InventoryNumber,Barcode,ClassRisk,OkofCode,TechnicalSpecification,CommissioningDate,DecommissioningDate,Location,ResponsiblePerson,LastMaintenanceDate,NextMaintenanceDate,MaintenanceNotes,IsActive,Notes")] MedicalEquipment equipment,
+            [Bind("Id,Name,Komplect,Manufacturer,Model,CountryOfOrigin,InventoryType,RegistrationNumber,SerialNumber,InventoryNumber,Barcode,ClassRisk,OkofCode,TechnicalSpecification,ReleaseDate,CommissioningDate,DecommissioningDate,Location,ResponsiblePerson,LastMaintenanceDate,NextMaintenanceDate,MaintenanceNotes,IsActive,Notes")] MedicalEquipment equipment,
             IFormFile? manualFile,
             IFormFile? certificateFile)
         {
@@ -129,9 +132,12 @@ namespace MyMvcApp.Controllers
             if (!string.IsNullOrWhiteSpace(equipment.InventoryNumber))
             {
                 equipment.InventoryNumber = equipment.InventoryNumber.Trim();
-                var normalizedNumber = equipment.InventoryNumber.ToLower();
-                var inventoryNumberExists = await _context.MedicalEquipments
-                    .AnyAsync(e => e.Id != id && e.InventoryNumber != null && e.InventoryNumber.Trim().ToLower() == normalizedNumber);
+                var existingNumbers = await _context.MedicalEquipments.AsNoTracking()
+                    .Where(e => e.Id != id && e.InventoryNumber != null)
+                    .Select(e => e.InventoryNumber)
+                    .ToListAsync();
+                var inventoryNumberExists = existingNumbers.Any(number =>
+                    string.Equals(number?.Trim(), equipment.InventoryNumber, StringComparison.OrdinalIgnoreCase));
                 if (inventoryNumberExists)
                     ModelState.AddModelError(nameof(equipment.InventoryNumber), "Оборудование с таким инвентарным номером уже существует.");
             }
