@@ -258,27 +258,49 @@
             applyFilters();
         });
 
-        // Экспортирует только строки, оставшиеся после применения фильтров.
+        // Экспортирует выбранный тип данных и наименование, учитывая все активные фильтры.
         document.getElementById('exportExcel').addEventListener('click', function () {
             if (typeof XLSX === 'undefined') {
                 alert('Не удалось загрузить библиотеку Excel. Проверьте подключение к интернету.');
                 return;
             }
 
-            const table = document.getElementById('equipmentTable');
+            // Первый столбец определяется по первому заполненному фильтру данных.
+            // Остальные активные фильтры продолжают сужать список выгружаемых записей.
+            const exportFields = [
+                { element: filterElements.registrationNumber, key: 'registrationNumber', title: 'Регистрационное удостоверение' },
+                { element: filterElements.inventoryNumber, key: 'inventoryNumber', title: 'Инвентарный номер' },
+                { element: filterElements.inventoryType, key: 'inventoryType', title: 'Тип оборудования' },
+                { element: filterElements.manufacturer, key: 'manufacturer', title: 'Производитель' },
+                { element: filterElements.model, key: 'model', title: 'Модель' },
+                { element: filterElements.location, key: 'location', title: 'Кабинет / местоположение' },
+                { element: filterElements.status, key: 'active', title: 'Статус' },
+                { element: filterElements.dateFrom.value || filterElements.dateTo.value ? filterElements.dateFrom : null, key: 'maintenanceDate', title: 'Дата планового ТО' }
+            ];
 
-            // В Excel выгружаем только инвентарный номер и наименование.
-            // Учитываем текущие фильтры: попадают только видимые строки.
-            const headers = ['Инвентарный номер', 'Наименование'];
-            const data = [headers];
+            const selectedField = exportFields.find(field =>
+                field.element && (field.key === 'maintenanceDate'
+                    ? Boolean(filterElements.dateFrom.value || filterElements.dateTo.value)
+                    : Boolean(field.element.value.trim()))
+            );
+
+            if (!selectedField) {
+                alert('Сначала выберите тип данных для первого столбца: инвентарный номер, этаж/кабинет, производителя, модель и т. д.');
+                return;
+            }
+
+            const data = [[selectedField.title, 'Наименование']];
+            const table = document.getElementById('equipmentTable');
 
             table.querySelectorAll('tbody tr').forEach(function (row) {
                 if (row.style.display === 'none') return;
 
-                data.push([
-                    (row.dataset.inventoryNumber || '').trim(),
-                    (row.dataset.name || '').trim()
-                ]);
+                let value = row.dataset[selectedField.key] || '';
+                if (selectedField.key === 'active') {
+                    value = value === 'true' ? 'В эксплуатации' : 'Не эксплуатируется';
+                }
+
+                data.push([value.trim(), (row.dataset.name || '').trim()]);
             });
 
             if (data.length === 1) {
@@ -288,13 +310,12 @@
 
             const worksheet = XLSX.utils.aoa_to_sheet(data);
 
-            worksheet['!cols'] = headers.map((header, index) => {
+            worksheet['!cols'] = [0, 1].map(index => {
                 const maxLength = Math.max(
-                    header.length,
+                    data[0][index].length,
                     ...data.slice(1).map(row => String(row[index] || '').length)
                 );
-
-                return { wch: Math.min(maxLength + 3, 40) };
+                return { wch: Math.min(maxLength + 3, 60) };
             });
 
             const workbook = XLSX.utils.book_new();
