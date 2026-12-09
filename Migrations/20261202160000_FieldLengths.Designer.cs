@@ -11,8 +11,8 @@ using MyMvcApp.Data;
 namespace MyMvcApp.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261202160000_AddReleaseDate")]
-    partial class AddReleaseDate
+    [Migration("20261202160000_FieldLengths")]
+    partial class FieldLengths
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -39,9 +39,6 @@ namespace MyMvcApp.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime?>("CommissioningDate")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime?>("ReleaseDate")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("CountryOfOrigin")
