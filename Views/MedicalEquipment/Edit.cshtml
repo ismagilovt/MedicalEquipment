@@ -133,6 +133,11 @@
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
+                            <label asp-for="ReleaseDate" class="form-label"></label>
+                            <input asp-for="ReleaseDate" type="date" class="form-control" />
+                            <span asp-validation-for="ReleaseDate" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
                             <label asp-for="CommissioningDate" class="form-label"></label>
                             <input asp-for="CommissioningDate" type="date" class="form-control" />
                             <span asp-validation-for="CommissioningDate" class="text-danger"></span>
@@ -145,7 +150,7 @@
                     </div>
 
                     <div class="form-check mb-3">
-                        <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                        <input asp-for="IsActive" class="form-check-input status-checkbox" type="checkbox" />
                         <label asp-for="IsActive" class="form-check-label">
                             В эксплуатации (активно)
                         </label>
@@ -194,7 +199,7 @@
                             <label asp-for="ManualFilePath" class="form-label"></label>
                             @if (!string.IsNullOrEmpty(Model.ManualFilePath))
                             {
-                                <div class="mb-1 small text-muted">Текущий файл: @Model.ManualFilePath</div>
+                                <div class="mb-1 small"><a href="@DocUrl(Model.ManualFilePath)" target="_blank" rel="noopener">Открыть текущий файл</a></div>
                             }
                             <input type="file" name="manualFile" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" />
                             <span asp-validation-for="ManualFilePath" class="text-danger"></span>
@@ -203,7 +208,7 @@
                             <label asp-for="CertificateFilePath" class="form-label"></label>
                             @if (!string.IsNullOrEmpty(Model.CertificateFilePath))
                             {
-                                <div class="mb-1 small text-muted">Текущий файл: @Model.CertificateFilePath</div>
+                                <div class="mb-1 small"><a href="@DocUrl(Model.CertificateFilePath)" target="_blank" rel="noopener">Открыть текущий файл</a></div>
                             }
                             <input type="file" name="certificateFile" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" />
                             <span asp-validation-for="CertificateFilePath" class="text-danger"></span>
@@ -250,4 +255,18 @@
             });
     </script>
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+
+
+@functions {
+    static string? DocUrl(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return null;
+        if (Uri.TryCreate(path, UriKind.Absolute, out var uri) &&
+            (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+            return path;
+        var segments = path.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries)
+            .Select(Uri.EscapeDataString);
+        return "/docs/" + string.Join("/", segments);
+    }
 }
