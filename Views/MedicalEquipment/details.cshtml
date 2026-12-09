@@ -4,7 +4,12 @@
     ViewData["Title"] = $"Детали: {Model?.Name ?? "Неизвестно"}";
 }
 
-<h1>@ViewData["Title"]</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <h1>@ViewData["Title"]</h1>
+    <button type="button" id="printDocument" class="btn btn-outline-primary" onclick="window.print()">
+        <i class="bi bi-printer"></i> Распечатать документ
+    </button>
+</div>
 
 <div class="row">
     <div class="col-md-8">
@@ -88,6 +93,9 @@
                 Даты и обслуживание
             </div>
             <div class="card-body">
+                <p><strong>Дата выпуска:</strong>
+                    @(Model.ReleaseDate.HasValue ? Model.ReleaseDate.Value.ToString("dd.MM.yyyy") : "Не указана")
+                </p>
                 <p><strong>Дата ввода в эксплуатацию:</strong> 
                     @(Model.CommissioningDate.HasValue ? Model.CommissioningDate.Value.ToString("dd.MM.yyyy") : "Не указана")
                 </p>
@@ -178,3 +186,13 @@
         return "/docs/" + string.Join("/", segments);
     }
 }
+
+<style>
+@media print {
+    .navbar, footer, #printDocument, .page-actions { display: none !important; }
+    body { margin: 0 !important; background: #fff !important; }
+    .card { border: 1px solid #999 !important; break-inside: avoid; }
+    .card-header { background: #eee !important; color: #000 !important; }
+    a { color: #000 !important; text-decoration: none !important; }
+}
+</style>
