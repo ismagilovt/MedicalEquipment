@@ -24,6 +24,13 @@
         .Distinct(StringComparer.OrdinalIgnoreCase)
         .OrderBy(x => x)
         .ToList();
+
+    var inventoryTypes = equipment
+        .Select(x => x.InventoryType?.Trim())
+        .Where(x => !string.IsNullOrWhiteSpace(x))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(x => x)
+        .ToList();
 }
 
 <h1>@ViewData["Title"]</h1>
@@ -52,6 +59,27 @@
                 <label for="filterName" class="form-label">Наименование</label>
                 <input type="search" id="filterName" class="form-control"
                        placeholder="Введите название оборудования..." />
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <label for="filterRegistrationNumber" class="form-label">Поиск по регистрационному удостоверению</label>
+                <input type="search" id="filterRegistrationNumber" class="form-control" placeholder="Введите номер РУ..." />
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <label for="filterInventoryNumber" class="form-label">Поиск по инвентарному номеру</label>
+                <input type="search" id="filterInventoryNumber" class="form-control" placeholder="Введите инвентарный номер..." />
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <label for="filterInventoryType" class="form-label">Тип оборудования (для фильтра и Excel)</label>
+                <select id="filterInventoryType" class="form-select">
+                    <option value="">Все типы</option>
+                    @foreach (var type in inventoryTypes)
+                    {
+                        <option value="@type">@type</option>
+                    }
+                </select>
             </div>
 
             <div class="col-12 col-md-6 col-lg-4">
@@ -128,6 +156,9 @@
         @foreach (var item in equipment)
         {
             <tr data-name="@item.Name"
+                data-registration-number="@item.RegistrationNumber"
+                data-inventory-number="@item.InventoryNumber"
+                data-inventory-type="@item.InventoryType"
                 data-manufacturer="@item.Manufacturer"
                 data-model="@item.Model"
                 data-location="@item.Location"
@@ -161,6 +192,9 @@
     <script>
         const filterElements = {
             name: document.getElementById('filterName'),
+            registrationNumber: document.getElementById('filterRegistrationNumber'),
+            inventoryNumber: document.getElementById('filterInventoryNumber'),
+            inventoryType: document.getElementById('filterInventoryType'),
             manufacturer: document.getElementById('filterManufacturer'),
             model: document.getElementById('filterModel'),
             location: document.getElementById('filterLocation'),
@@ -177,6 +211,9 @@
 
         function applyFilters() {
             const name = normalize(filterElements.name.value);
+            const registrationNumber = normalize(filterElements.registrationNumber.value);
+            const inventoryNumber = normalize(filterElements.inventoryNumber.value);
+            const inventoryType = normalize(filterElements.inventoryType.value);
             const manufacturer = normalize(filterElements.manufacturer.value);
             const model = normalize(filterElements.model.value);
             const location = normalize(filterElements.location.value);
@@ -189,6 +226,9 @@
             equipmentRows.forEach(row => {
                 const matches =
                     normalize(row.dataset.name).includes(name) &&
+                    normalize(row.dataset.registrationNumber).includes(registrationNumber) &&
+                    normalize(row.dataset.inventoryNumber).includes(inventoryNumber) &&
+                    (!inventoryType || normalize(row.dataset.inventoryType) === inventoryType) &&
                     (!manufacturer || normalize(row.dataset.manufacturer) === manufacturer) &&
                     (!model || normalize(row.dataset.model) === model) &&
                     (!location || normalize(row.dataset.location) === location) &&
