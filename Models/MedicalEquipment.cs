@@ -65,6 +65,10 @@ public class MedicalEquipment
     // DataType.Date обязателен: без него <input type="date"> получает значение с временем,
     // браузер показывает пустое поле, и при сохранении Edit дата затирается.
     [DataType(DataType.Date)]
+    [Display(Name = "Дата выпуска")]
+    public DateTime? ReleaseDate { get; set; }
+
+    [DataType(DataType.Date)]
     [Display(Name = "Дата ввода в эксплуатацию")]
     public DateTime? CommissioningDate { get; set; }
 
