@@ -40,6 +40,14 @@ public class StaffController : Controller
         return View(await query.OrderBy(x => x.FullName).ToListAsync());
     }
 
+    public async Task<IActionResult> Details(int? id)
+    {
+        if (id == null) return NotFound();
+        var staff = await _context.StaffMembers.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == id.Value);
+        return staff == null ? NotFound() : View(staff);
+    }
+
     public IActionResult Create() => View(new StaffMember());
 
     [HttpPost]
