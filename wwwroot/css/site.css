@@ -78,19 +78,22 @@ select.filled:not(:required) {
 }
 
 
-/* Красная, заметная отметка «В эксплуатации» */
-.status-checkbox {
-    width: 1.85em;
-    height: 1.85em;
-    accent-color: #dc3545;
-    border: 2px solid #dc3545;
+/* Яркая красная галочка «В эксплуатации» */
+.form-check-input.status-checkbox {
+    width: 1.9em;
+    height: 1.9em;
+    cursor: pointer;
+    accent-color: #ff1744;
+    border: 2px solid #ff1744 !important;
+    box-shadow: 0 0 0 .12rem rgba(255, 23, 68, .22);
 }
-.status-checkbox:checked {
-    background-color: #dc3545;
-    border-color: #dc3545;
+.form-check-input.status-checkbox:checked {
+    background-color: #ff1744 !important;
+    border-color: #ff1744 !important;
 }
-.status-checkbox:focus {
-    box-shadow: 0 0 0 .25rem rgba(220, 53, 69, .25);
+.form-check-input.status-checkbox:focus {
+    border-color: #ff1744 !important;
+    box-shadow: 0 0 0 .28rem rgba(255, 23, 68, .30);
 }
 
 /* Поле комплектующих: достаточно места для длинного списка и полного текста */
