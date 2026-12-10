@@ -97,6 +97,18 @@ public class MedicalEquipment
     [Display(Name = "Примечания по обслуживанию")]
     public string? MaintenanceNotes { get; set; }
 
+    [StringLength(10000)]
+    [Display(Name = "Наименование организации, проводящей ТО")]
+    public string? MaintenanceOrganization { get; set; }
+
+    [StringLength(5000)]
+    [Display(Name = "Номер договора на ТО")]
+    public string? MaintenanceContractNumber { get; set; }
+
+    [DataType(DataType.Date)]
+    [Display(Name = "Срок действия договора")]
+    public DateTime? MaintenanceContractValidUntil { get; set; }
+
     // ---- Документы ----
     // Относительный путь внутри UserData/docs (например "РЭ/аппарат-1.pdf") или URL.
     // Абсолютные пути (E:\...) ломаются при смене буквы флешки.
@@ -105,8 +117,16 @@ public class MedicalEquipment
     public string? ManualFilePath { get; set; }
 
     [StringLength(50000)]
-    [Display(Name = "Сертификат/декларация (файл)")]
+    [Display(Name = "Регистрационное удостоверение (скан-копия)")]
     public string? CertificateFilePath { get; set; }
+
+    [StringLength(50000)]
+    [Display(Name = "Скан-копия договора на ТО")]
+    public string? MaintenanceContractFilePath { get; set; }
+
+    [StringLength(50000)]
+    [Display(Name = "Скан-копия акта технического обслуживания")]
+    public string? MaintenanceActFilePath { get; set; }
 
     // ---- Статусы ----
     [Display(Name = "В эксплуатации")]
