@@ -1,0 +1,79 @@
+@model IEnumerable<MyMvcApp.Models.StaffMember>
+@{
+    ViewData["Title"] = "Отчётность по сотрудникам";
+    var staff = Model.ToList();
+    var active = staff.Where(x => x.IsActive).ToList();
+    var today = DateTime.Today;
+    var soon = today.AddDays(30);
+    var overdueExams = active.Where(x => x.NextMedicalExamDate.HasValue && x.NextMedicalExamDate.Value.Date < today).OrderBy(x => x.NextMedicalExamDate).ToList();
+    var upcomingExams = active.Where(x => x.NextMedicalExamDate.HasValue && x.NextMedicalExamDate.Value.Date >= today && x.NextMedicalExamDate.Value.Date <= soon).OrderBy(x => x.NextMedicalExamDate).ToList();
+    var expiredAccreditations = active.Where(x => x.AccreditationValidUntil.HasValue && x.AccreditationValidUntil.Value.Date < today).OrderBy(x => x.AccreditationValidUntil).ToList();
+    var upcomingAccreditations = active.Where(x => x.AccreditationValidUntil.HasValue && x.AccreditationValidUntil.Value.Date >= today && x.AccreditationValidUntil.Value.Date <= soon).OrderBy(x => x.AccreditationValidUntil).ToList();
+    var categories = staff.GroupBy(x => x.StaffCategory).OrderBy(x => x.Key).ToList();
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div><h1 class="mb-1">Отчётность по сотрудникам</h1><div class="text-muted">Сводка на @today.ToString("dd.MM.yyyy")</div></div>
+    <div class="d-flex gap-2 report-actions">
+        <a asp-action="Index" class="btn btn-outline-secondary">К сотрудникам</a>
+        <a asp-action="ExportCsv" class="btn btn-success">Выгрузить список в Excel</a>
+        <button type="button" class="btn btn-outline-primary" onclick="window.print()">Печать / PDF</button>
+    </div>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Всего записей</div><div class="display-6 fw-semibold">@staff.Count</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Работают</div><div class="display-6 fw-semibold text-success">@active.Count</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Просрочен медосмотр</div><div class="display-6 fw-semibold @(overdueExams.Count > 0 ? "text-danger" : "text-success")">@overdueExams.Count</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Истекла аккредитация</div><div class="display-6 fw-semibold @(expiredAccreditations.Count > 0 ? "text-danger" : "text-success")">@expiredAccreditations.Count</div></div></div></div>
+</div>
+<div class="card mb-4">
+    <div class="card-header"><strong>Состав персонала по категориям</strong></div>
+    <div class="card-body">
+        @if (categories.Count == 0) { <p class="text-muted mb-0">Добавьте сотрудников, чтобы сформировать сводку.</p> }
+        else {
+            <div class="table-responsive"><table class="table table-striped mb-0"><thead><tr><th>Категория</th><th>Всего</th><th>Работают</th></tr></thead><tbody>
+            @foreach (var group in categories) { <tr><td>@group.Key</td><td>@group.Count()</td><td>@group.Count(x => x.IsActive)</td></tr> }
+            </tbody></table></div>
+        }
+    </div>
+</div>
+<div class="card mb-4">
+    <div class="card-header"><strong>Контроль обязательных медосмотров</strong></div>
+    <div class="card-body">
+        <div class="row g-3 mb-3">
+            <div class="col-md-6"><div class="alert @(overdueExams.Count > 0 ? "alert-danger" : "alert-success") mb-0">Просрочено по внесённым датам: <strong>@overdueExams.Count</strong></div></div>
+            <div class="col-md-6"><div class="alert alert-warning mb-0">В ближайшие 30 дней: <strong>@upcomingExams.Count</strong></div></div>
+        </div>
+        @if (overdueExams.Count + upcomingExams.Count == 0) { <p class="text-muted mb-0">Нет записей с просроченным или предстоящим медосмотром в ближайшие 30 дней.</p> }
+        else {
+            <div class="table-responsive"><table class="table table-sm table-striped"><thead><tr><th>Сотрудник</th><th>Должность</th><th>Подразделение</th><th>Следующий медосмотр</th><th>Статус</th></tr></thead><tbody>
+            @foreach (var x in overdueExams.Concat(upcomingExams).OrderBy(x => x.NextMedicalExamDate)) { var late = x.NextMedicalExamDate!.Value.Date < today; <tr><td>@x.FullName</td><td>@x.Position</td><td>@x.Department</td><td>@x.NextMedicalExamDate.Value.ToString("dd.MM.yyyy")</td><td><span class="badge @(late ? "bg-danger" : "bg-warning text-dark")">@(late ? "Просрочено" : "В ближайшие 30 дней")</span></td></tr> }
+            </tbody></table></div>
+        }
+    </div>
+</div>
+<div class="card mb-4">
+    <div class="card-header"><strong>Контроль аккредитаций и сертификатов</strong></div>
+    <div class="card-body">
+        <div class="row g-3 mb-3">
+            <div class="col-md-6"><div class="alert @(expiredAccreditations.Count > 0 ? "alert-danger" : "alert-success") mb-0">Истекло: <strong>@expiredAccreditations.Count</strong></div></div>
+            <div class="col-md-6"><div class="alert alert-warning mb-0">Истекает в ближайшие 30 дней: <strong>@upcomingAccreditations.Count</strong></div></div>
+        </div>
+        @if (expiredAccreditations.Count + upcomingAccreditations.Count == 0) { <p class="text-muted mb-0">Нет внесённых аккредитаций с истёкшим сроком или окончанием в ближайшие 30 дней.</p> }
+        else {
+            <div class="table-responsive"><table class="table table-sm table-striped"><thead><tr><th>Сотрудник</th><th>Специальность</th><th>Аккредитация действует до</th><th>Статус</th></tr></thead><tbody>
+            @foreach (var x in expiredAccreditations.Concat(upcomingAccreditations).OrderBy(x => x.AccreditationValidUntil)) { var late = x.AccreditationValidUntil!.Value.Date < today; <tr><td>@x.FullName</td><td>@x.MedicalSpecialty</td><td>@x.AccreditationValidUntil.Value.ToString("dd.MM.yyyy")</td><td><span class="badge @(late ? "bg-danger" : "bg-warning text-dark")">@(late ? "Истекла" : "Истекает в ближайшие 30 дней")</span></td></tr> }
+            </tbody></table></div>
+        }
+    </div>
+</div>
+<div class="card mb-4">
+    <div class="card-header"><strong>Сведения о СОУТ</strong></div>
+    <div class="card-body">
+        <div class="table-responsive"><table class="table table-sm table-striped"><thead><tr><th>Сотрудник</th><th>Подразделение</th><th>Класс условий труда</th><th>Дата СОУТ</th></tr></thead><tbody>
+        @foreach (var x in active.Where(x => x.SoutClass != null || x.SoutDate.HasValue)) { <tr><td>@x.FullName</td><td>@x.Department</td><td>@(x.SoutClass ?? "—")</td><td>@x.SoutDate?.ToString("dd.MM.yyyy")</td></tr> }
+        </tbody></table></div>
+        <p class="small text-muted mb-0">Для полноценного учёта СОУТ требуется отдельный реестр рабочих мест и результатов оценки по каждому рабочему месту.</p>
+    </div>
+</div>
+<p class="small text-muted">Это внутренние кадровые и контрольные отчёты. Они помогают подготовить исходные сведения, но не заменяют официальные формы Росстата и СФР. Обязанность сдавать конкретную форму проверяется по индивидуальному перечню организации.</p>
+<style>@@media print { .report-actions, nav, footer { display:none !important; } .card { break-inside: avoid; } .container { max-width:100% !important; } }</style>
