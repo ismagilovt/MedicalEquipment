@@ -3,6 +3,50 @@
 @{
     var equipment = Model ?? throw new InvalidOperationException("Оборудование не найдено.");
     ViewData["Title"] = $"Детали: {equipment.Name}";
+
+    var components = new List<(string Name, string Quantity)>();
+    if (!string.IsNullOrWhiteSpace(equipment.Komplect))
+    {
+        var savedComponents = equipment.Komplect.Trim();
+        try
+        {
+            using var document = System.Text.Json.JsonDocument.Parse(savedComponents);
+            if (document.RootElement.ValueKind == System.Text.Json.JsonValueKind.Array)
+            {
+                foreach (var item in document.RootElement.EnumerateArray())
+                {
+                    if (item.ValueKind == System.Text.Json.JsonValueKind.String)
+                    {
+                        var name = item.GetString();
+                        if (!string.IsNullOrWhiteSpace(name)) components.Add((name, "1"));
+                    }
+                    else if (item.ValueKind == System.Text.Json.JsonValueKind.Object &&
+                             item.TryGetProperty("name", out var nameElement))
+                    {
+                        var name = nameElement.GetString();
+                        if (!string.IsNullOrWhiteSpace(name))
+                        {
+                            var quantity = item.TryGetProperty("quantity", out var quantityElement)
+                                ? quantityElement.ToString() : "1";
+                            components.Add((name, string.IsNullOrWhiteSpace(quantity) ? "1" : quantity));
+                        }
+                    }
+                }
+            }
+        }
+        catch
+        {
+            foreach (var line in savedComponents.Split(new[] { "\\r", "\\n" }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var parts = line.Split('|', 2);
+                var name = parts[0].Trim();
+                if (name.Length == 0) continue;
+                var quantity = parts.Length > 1 && int.TryParse(parts[1].Trim(), out var parsedQuantity)
+                    ? parsedQuantity.ToString() : "1";
+                components.Add((name, quantity));
+            }
+        }
+    }
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -150,10 +194,29 @@
             <p><em>Путь к сертификату не указан</em></p>
         }
 
-        @if (!string.IsNullOrEmpty(equipment.Komplect))
+        @if (components.Count > 0)
         {
             <hr />
-            <p><strong>@Html.DisplayNameFor(model => model.Komplect):</strong><br>@Html.DisplayFor(model => model.Komplect)</p>
+            <h5 class="mb-3">@Html.DisplayNameFor(model => model.Komplect)</h5>
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped align-middle components-details-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Название комплектующей</th>
+                            <th class="text-center" style="width: 180px;">Количество</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var component in components)
+                        {
+                            <tr>
+                                <td>@component.Name</td>
+                                <td class="text-center">@component.Quantity</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         }
 
         @if (!string.IsNullOrEmpty(equipment.Notes))
