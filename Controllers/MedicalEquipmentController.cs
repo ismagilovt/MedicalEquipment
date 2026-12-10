@@ -33,6 +33,115 @@ namespace MyMvcApp.Controllers
             return View(equipmentList);
         }
 
+        // GET: MedicalEquipment/Reports
+        public async Task<IActionResult> Reports()
+        {
+            var equipment = await _context.MedicalEquipments
+                .AsNoTracking()
+                .OrderBy(e => e.Name)
+                .ToListAsync();
+
+            return View(equipment);
+        }
+
+        // Выгрузка отчётов в CSV с разделителем ';' (открывается в Excel).
+        // reportType: register, maintenance или contracts.
+        public async Task<IActionResult> ExportCsv(string reportType = "register")
+        {
+            var equipment = await _context.MedicalEquipments
+                .AsNoTracking()
+                .OrderBy(e => e.Name)
+                .ToListAsync();
+
+            var rows = new List<string>();
+            string[] headers;
+
+            switch (reportType.ToLowerInvariant())
+            {
+                case "maintenance":
+                    headers = ["Инвентарный номер", "Наименование", "Тип/вид", "Кабинет",
+                        "Ответственный", "Последнее ТО", "Плановое ТО", "Статус ТО",
+                        "Организация ТО", "Примечания по ТО"];
+                    foreach (var item in equipment)
+                    {
+                        var status = !item.NextMaintenanceDate.HasValue ? "Не назначено"
+                            : item.NextMaintenanceDate.Value.Date < DateTime.Today ? "Просрочено"
+                            : item.NextMaintenanceDate.Value.Date <= DateTime.Today.AddDays(30) ? "В ближайшие 30 дней"
+                            : "Запланировано";
+                        rows.Add(CsvRow(item.InventoryNumber, item.Name, item.InventoryType, item.Location,
+                            item.ResponsiblePerson, CsvDate(item.LastMaintenanceDate), CsvDate(item.NextMaintenanceDate),
+                            status, item.MaintenanceOrganization, item.MaintenanceNotes));
+                    }
+                    break;
+
+                case "contracts":
+                    headers = ["Инвентарный номер", "Наименование", "Организация ТО",
+                        "Номер договора", "Действует до", "Статус договора"];
+                    foreach (var item in equipment.Where(e => !string.IsNullOrWhiteSpace(e.MaintenanceContractNumber)
+                        || !string.IsNullOrWhiteSpace(e.MaintenanceOrganization)
+                        || e.MaintenanceContractValidUntil.HasValue))
+                    {
+                        var status = !item.MaintenanceContractValidUntil.HasValue ? "Срок не указан"
+                            : item.MaintenanceContractValidUntil.Value.Date < DateTime.Today ? "Истёк"
+                            : item.MaintenanceContractValidUntil.Value.Date <= DateTime.Today.AddDays(30) ? "Истекает в ближайшие 30 дней"
+                            : "Действует";
+                        rows.Add(CsvRow(item.InventoryNumber, item.Name, item.MaintenanceOrganization,
+                            item.MaintenanceContractNumber, CsvDate(item.MaintenanceContractValidUntil), status));
+                    }
+                    break;
+
+                case "register":
+                    headers = ["Наименование", "Тип/вид", "Инвентарный номер", "Номер РУ",
+                        "Заводской номер", "Штрихкод", "Производитель", "Модель", "Страна производства",
+                        "Класс риска", "Код ОКОФ", "Дата выпуска", "Дата ввода в эксплуатацию",
+                        "Дата списания", "Кабинет", "Ответственный", "Последнее ТО", "Плановое ТО",
+                        "Организация ТО", "Номер договора ТО", "Срок договора ТО", "Комплектующие",
+                        "В эксплуатации", "Примечания"];
+                    foreach (var item in equipment)
+                    {
+                        rows.Add(CsvRow(item.Name, item.InventoryType, item.InventoryNumber, item.RegistrationNumber,
+                            item.SerialNumber, item.Barcode, item.Manufacturer, item.Model, item.CountryOfOrigin,
+                            item.ClassRisk, item.OkofCode, CsvDate(item.ReleaseDate), CsvDate(item.CommissioningDate),
+                            CsvDate(item.DecommissioningDate), item.Location, item.ResponsiblePerson,
+                            CsvDate(item.LastMaintenanceDate), CsvDate(item.NextMaintenanceDate),
+                            item.MaintenanceOrganization, item.MaintenanceContractNumber,
+                            CsvDate(item.MaintenanceContractValidUntil), item.Komplect,
+                            item.IsActive ? "Да" : "Нет", item.Notes));
+                    }
+                    break;
+
+                default:
+                    return BadRequest("Неизвестный тип отчёта.");
+            }
+
+            var csv = string.Join("\r\n", new[] { CsvRow(headers) }.Concat(rows));
+            var bytes = System.Text.Encoding.UTF8.GetPreamble()
+                .Concat(System.Text.Encoding.UTF8.GetBytes(csv))
+                .ToArray();
+
+            var fileName = reportType.ToLowerInvariant() switch
+            {
+                "maintenance" => "Otchet_po_TO.csv",
+                "contracts" => "Dogovory_TO.csv",
+                _ => "Reestr_oborudovaniya.csv"
+            };
+
+            return File(bytes, "text/csv; charset=utf-8", fileName);
+        }
+
+        private static string CsvDate(DateTime? value) =>
+            value?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) ?? "";
+
+        private static string CsvRow(params string?[] values) =>
+            string.Join(";", values.Select(value =>
+            {
+                var cell = value?.Replace("\r", " ").Replace("\n", " ").Trim() ?? "";
+                // Не позволяем Excel воспринимать пользовательский текст как формулу.
+                if (cell.Length > 0 && "=+-@".Contains(cell[0]))
+                    cell = "'" + cell;
+                return "\"" + cell.Replace("\"", "\"\"") + "\"";
+            }));
+
         // GET: MedicalEquipment/Details/5
         public async Task<IActionResult> Details(int? id)
         {
