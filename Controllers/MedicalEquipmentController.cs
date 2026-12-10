@@ -9,7 +9,9 @@ namespace MyMvcApp.Controllers
     {
         // Подпапки внутри UserData\docs
         private const string ManualsFolder = "manuals";
-        private const string CertificatesFolder = "certificates";
+        private const string RegistrationDocumentsFolder = "registration-documents";
+        private const string MaintenanceContractsFolder = "maintenance-contracts";
+        private const string MaintenanceActsFolder = "maintenance-acts";
 
         private readonly ApplicationDbContext _context;
         private readonly AppPaths _paths;
@@ -54,9 +56,11 @@ namespace MyMvcApp.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
-            [Bind("Name,Komplect,Manufacturer,Model,CountryOfOrigin,InventoryType,RegistrationNumber,SerialNumber,InventoryNumber,Barcode,ClassRisk,OkofCode,TechnicalSpecification,ReleaseDate,CommissioningDate,DecommissioningDate,Location,ResponsiblePerson,LastMaintenanceDate,NextMaintenanceDate,MaintenanceNotes,IsActive,Notes")] MedicalEquipment equipment,
+            [Bind("Name,Komplect,Manufacturer,Model,CountryOfOrigin,InventoryType,RegistrationNumber,SerialNumber,InventoryNumber,Barcode,ClassRisk,OkofCode,TechnicalSpecification,ReleaseDate,CommissioningDate,DecommissioningDate,Location,ResponsiblePerson,LastMaintenanceDate,NextMaintenanceDate,MaintenanceNotes,MaintenanceOrganization,MaintenanceContractNumber,MaintenanceContractValidUntil,IsActive,Notes")] MedicalEquipment equipment,
             IFormFile? manualFile,
-            IFormFile? certificateFile)
+            IFormFile? certificateFile,
+            IFormFile? maintenanceContractFile,
+            IFormFile? maintenanceActFile)
         {
             if (!string.IsNullOrWhiteSpace(equipment.InventoryNumber))
             {
@@ -75,7 +79,9 @@ namespace MyMvcApp.Controllers
                 return View(equipment);
 
             equipment.ManualFilePath = await SaveFileAsync(manualFile, ManualsFolder);
-            equipment.CertificateFilePath = await SaveFileAsync(certificateFile, CertificatesFolder);
+            equipment.CertificateFilePath = await SaveFileAsync(certificateFile, RegistrationDocumentsFolder);
+            equipment.MaintenanceContractFilePath = await SaveFileAsync(maintenanceContractFile, MaintenanceContractsFolder);
+            equipment.MaintenanceActFilePath = await SaveFileAsync(maintenanceActFile, MaintenanceActsFolder);
 
             try
             {
@@ -87,6 +93,8 @@ namespace MyMvcApp.Controllers
                 // Запись не сохранилась — не оставляем «осиротевшие» файлы
                 DeleteDocFile(equipment.ManualFilePath);
                 DeleteDocFile(equipment.CertificateFilePath);
+                DeleteDocFile(equipment.MaintenanceContractFilePath);
+                DeleteDocFile(equipment.MaintenanceActFilePath);
                 throw;
             }
             return RedirectToAction(nameof(Index));
@@ -112,22 +120,32 @@ namespace MyMvcApp.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
             int id,
-            [Bind("Id,Name,Komplect,Manufacturer,Model,CountryOfOrigin,InventoryType,RegistrationNumber,SerialNumber,InventoryNumber,Barcode,ClassRisk,OkofCode,TechnicalSpecification,ReleaseDate,CommissioningDate,DecommissioningDate,Location,ResponsiblePerson,LastMaintenanceDate,NextMaintenanceDate,MaintenanceNotes,IsActive,Notes")] MedicalEquipment equipment,
+            [Bind("Id,Name,Komplect,Manufacturer,Model,CountryOfOrigin,InventoryType,RegistrationNumber,SerialNumber,InventoryNumber,Barcode,ClassRisk,OkofCode,TechnicalSpecification,ReleaseDate,CommissioningDate,DecommissioningDate,Location,ResponsiblePerson,LastMaintenanceDate,NextMaintenanceDate,MaintenanceNotes,MaintenanceOrganization,MaintenanceContractNumber,MaintenanceContractValidUntil,IsActive,Notes")] MedicalEquipment equipment,
             IFormFile? manualFile,
-            IFormFile? certificateFile)
+            IFormFile? certificateFile,
+            IFormFile? maintenanceContractFile,
+            IFormFile? maintenanceActFile)
         {
             if (id != equipment.Id)
                 return NotFound();
 
             var stored = await _context.MedicalEquipments.AsNoTracking()
                 .Where(e => e.Id == id)
-                .Select(e => new { e.ManualFilePath, e.CertificateFilePath })
+                .Select(e => new
+                {
+                    e.ManualFilePath,
+                    e.CertificateFilePath,
+                    e.MaintenanceContractFilePath,
+                    e.MaintenanceActFilePath
+                })
                 .FirstOrDefaultAsync();
             if (stored == null)
                 return NotFound();
 
             equipment.ManualFilePath = stored.ManualFilePath;
             equipment.CertificateFilePath = stored.CertificateFilePath;
+            equipment.MaintenanceContractFilePath = stored.MaintenanceContractFilePath;
+            equipment.MaintenanceActFilePath = stored.MaintenanceActFilePath;
 
             if (!string.IsNullOrWhiteSpace(equipment.InventoryNumber))
             {
@@ -146,9 +164,13 @@ namespace MyMvcApp.Controllers
                 return View(equipment);
 
             var newManual = await SaveFileAsync(manualFile, ManualsFolder);
-            var newCertificate = await SaveFileAsync(certificateFile, CertificatesFolder);
+            var newCertificate = await SaveFileAsync(certificateFile, RegistrationDocumentsFolder);
+            var newMaintenanceContract = await SaveFileAsync(maintenanceContractFile, MaintenanceContractsFolder);
+            var newMaintenanceAct = await SaveFileAsync(maintenanceActFile, MaintenanceActsFolder);
             if (newManual != null) equipment.ManualFilePath = newManual;
             if (newCertificate != null) equipment.CertificateFilePath = newCertificate;
+            if (newMaintenanceContract != null) equipment.MaintenanceContractFilePath = newMaintenanceContract;
+            if (newMaintenanceAct != null) equipment.MaintenanceActFilePath = newMaintenanceAct;
 
             try
             {
@@ -160,6 +182,8 @@ namespace MyMvcApp.Controllers
                 // Сохранение не удалось — убираем только что загруженные файлы, старые не трогаем
                 DeleteDocFile(newManual);
                 DeleteDocFile(newCertificate);
+                DeleteDocFile(newMaintenanceContract);
+                DeleteDocFile(newMaintenanceAct);
 
                 if (ex is DbUpdateConcurrencyException && !MedicalEquipmentExists(equipment.Id))
                     return NotFound();
@@ -169,6 +193,8 @@ namespace MyMvcApp.Controllers
             // Старые файлы удаляем только ПОСЛЕ успешного сохранения
             if (newManual != null) DeleteDocFile(stored.ManualFilePath);
             if (newCertificate != null) DeleteDocFile(stored.CertificateFilePath);
+            if (newMaintenanceContract != null) DeleteDocFile(stored.MaintenanceContractFilePath);
+            if (newMaintenanceAct != null) DeleteDocFile(stored.MaintenanceActFilePath);
 
             return RedirectToAction(nameof(Index));
         }
@@ -188,6 +214,8 @@ namespace MyMvcApp.Controllers
             // Файлы удаляем после успешного удаления записи
             DeleteDocFile(equipment.ManualFilePath);
             DeleteDocFile(equipment.CertificateFilePath);
+            DeleteDocFile(equipment.MaintenanceContractFilePath);
+            DeleteDocFile(equipment.MaintenanceActFilePath);
 
             return RedirectToAction(nameof(Index));
         }
