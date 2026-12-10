@@ -62,7 +62,9 @@ static class Program
             DatabaseMaintenance.Backup(paths, keep: 10);
             using (var scope = app.Services.CreateScope())
             {
-                scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.Migrate();
+                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                db.Database.Migrate();
+                SeedDemoStaffIfEmpty(db);
             }
 
             app.StartAsync().GetAwaiter().GetResult();
@@ -85,6 +87,107 @@ static class Program
             ErrorReporter.Show("Не удалось запустить программу", ex);
             return 1;
         }
+    }
+
+    // Демонстрационные сотрудники добавляются один раз и только в пустую базу.
+    // Если в базе уже есть хотя бы один сотрудник, реальные данные не затрагиваются.
+    private static void SeedDemoStaffIfEmpty(ApplicationDbContext db)
+    {
+        if (db.StaffMembers.Any())
+            return;
+
+        var demo = new[]
+        {
+            new StaffMember
+            {
+                FullName = "Иванов Алексей Сергеевич", PersonnelNumber = "DEMO-001",
+                StaffCategory = "Врач", Position = "Врач-рентгенолог", MedicalSpecialty = "Рентгенология",
+                Department = "Кабинет рентгенодиагностики", EmploymentType = "Трудовой договор",
+                HireDate = new DateTime(2021, 3, 15), Education = "Высшее медицинское образование",
+                QualificationCategory = "Первая категория", AccreditationValidUntil = new DateTime(2028, 3, 15),
+                LastMedicalExamDate = new DateTime(2026, 4, 10), NextMedicalExamDate = new DateTime(2027, 4, 10),
+                SoutClass = "2", SoutDate = new DateTime(2024, 6, 20), IsActive = true,
+                Notes = "ДЕМО-ДАННЫЕ. Вымышленный сотрудник для проверки программы."
+            },
+            new StaffMember
+            {
+                FullName = "Петрова Мария Андреевна", PersonnelNumber = "DEMO-002",
+                StaffCategory = "Врач", Position = "Врач ультразвуковой диагностики", MedicalSpecialty = "Ультразвуковая диагностика",
+                Department = "Кабинет УЗИ", EmploymentType = "Трудовой договор",
+                HireDate = new DateTime(2022, 8, 1), Education = "Высшее медицинское образование",
+                QualificationCategory = "Высшая категория", AccreditationValidUntil = new DateTime(2029, 8, 1),
+                LastMedicalExamDate = new DateTime(2026, 5, 12), NextMedicalExamDate = new DateTime(2027, 5, 12),
+                SoutClass = "2", SoutDate = new DateTime(2024, 6, 20), IsActive = true,
+                Notes = "ДЕМО-ДАННЫЕ. Вымышленный сотрудник для проверки программы."
+            },
+            new StaffMember
+            {
+                FullName = "Сидоров Дмитрий Олегович", PersonnelNumber = "DEMO-003",
+                StaffCategory = "Врач", Position = "Врач функциональной диагностики", MedicalSpecialty = "Функциональная диагностика",
+                Department = "Отделение функциональной диагностики", EmploymentType = "Трудовой договор",
+                HireDate = new DateTime(2020, 11, 10), Education = "Высшее медицинское образование",
+                QualificationCategory = "Первая категория", AccreditationValidUntil = new DateTime(2027, 11, 10),
+                LastMedicalExamDate = new DateTime(2026, 2, 18), NextMedicalExamDate = new DateTime(2027, 2, 18),
+                SoutClass = "2", SoutDate = new DateTime(2024, 6, 20), IsActive = true,
+                Notes = "ДЕМО-ДАННЫЕ. Вымышленный сотрудник для проверки программы."
+            },
+            new StaffMember
+            {
+                FullName = "Кузнецова Елена Викторовна", PersonnelNumber = "DEMO-004",
+                StaffCategory = "Средний медицинский персонал", Position = "Медицинская сестра", MedicalSpecialty = "Сестринское дело",
+                Department = "Процедурный кабинет", EmploymentType = "Трудовой договор",
+                HireDate = new DateTime(2023, 1, 9), Education = "Среднее профессиональное медицинское образование",
+                AccreditationValidUntil = new DateTime(2028, 1, 9),
+                LastMedicalExamDate = new DateTime(2026, 3, 5), NextMedicalExamDate = new DateTime(2027, 3, 5),
+                SoutClass = "2", SoutDate = new DateTime(2024, 6, 20), IsActive = true,
+                Notes = "ДЕМО-ДАННЫЕ. Вымышленный сотрудник для проверки программы."
+            },
+            new StaffMember
+            {
+                FullName = "Смирнова Ольга Павловна", PersonnelNumber = "DEMO-005",
+                StaffCategory = "Средний медицинский персонал", Position = "Рентгенолаборант", MedicalSpecialty = "Рентгенология",
+                Department = "Кабинет рентгенодиагностики", EmploymentType = "Трудовой договор",
+                HireDate = new DateTime(2022, 4, 18), Education = "Среднее профессиональное медицинское образование",
+                AccreditationValidUntil = new DateTime(2027, 4, 18),
+                LastMedicalExamDate = new DateTime(2026, 7, 2), NextMedicalExamDate = new DateTime(2027, 7, 2),
+                SoutClass = "3.2", SoutDate = new DateTime(2024, 6, 20), IsActive = true,
+                Notes = "ДЕМО-ДАННЫЕ. Вымышленный сотрудник для проверки программы."
+            },
+            new StaffMember
+            {
+                FullName = "Волкова Наталья Игоревна", PersonnelNumber = "DEMO-006",
+                StaffCategory = "Средний медицинский персонал", Position = "Медицинская сестра", MedicalSpecialty = "Сестринское дело",
+                Department = "Отделение функциональной диагностики", EmploymentType = "Внутреннее совместительство",
+                HireDate = new DateTime(2024, 2, 12), Education = "Среднее профессиональное медицинское образование",
+                AccreditationValidUntil = new DateTime(2029, 2, 12),
+                LastMedicalExamDate = new DateTime(2026, 1, 20), NextMedicalExamDate = new DateTime(2027, 1, 20),
+                SoutClass = "2", SoutDate = new DateTime(2024, 6, 20), IsActive = true,
+                Notes = "ДЕМО-ДАННЫЕ. Вымышленный сотрудник для проверки программы."
+            },
+            new StaffMember
+            {
+                FullName = "Морозова Ирина Алексеевна", PersonnelNumber = "DEMO-007",
+                StaffCategory = "Административный персонал", Position = "Администратор диагностического центра",
+                Department = "Регистратура", EmploymentType = "Трудовой договор",
+                HireDate = new DateTime(2021, 9, 6), Education = "Среднее профессиональное образование",
+                LastMedicalExamDate = new DateTime(2026, 9, 1), NextMedicalExamDate = new DateTime(2027, 9, 1),
+                SoutClass = "2", SoutDate = new DateTime(2024, 6, 20), IsActive = true,
+                Notes = "ДЕМО-ДАННЫЕ. Вымышленный сотрудник для проверки программы."
+            },
+            new StaffMember
+            {
+                FullName = "Фёдоров Андрей Николаевич", PersonnelNumber = "DEMO-008",
+                StaffCategory = "Прочий персонал", Position = "Инженер по медицинскому оборудованию",
+                Department = "Техническая служба", EmploymentType = "Трудовой договор",
+                HireDate = new DateTime(2023, 6, 1), Education = "Высшее техническое образование",
+                LastMedicalExamDate = new DateTime(2026, 6, 15), NextMedicalExamDate = new DateTime(2027, 6, 15),
+                SoutClass = "2", SoutDate = new DateTime(2024, 6, 20), IsActive = true,
+                Notes = "ДЕМО-ДАННЫЕ. Вымышленный сотрудник для проверки программы."
+            }
+        };
+
+        db.StaffMembers.AddRange(demo);
+        db.SaveChanges();
     }
 
     private static WebApplication BuildWebApp(string[] args, AppPaths paths)
