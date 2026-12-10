@@ -8,7 +8,7 @@
 
 <hr />
 <div class="row">
-    <div class="col-md-6">
+    <div class="col-md-12">
         <form asp-action="Create" method="post" enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
@@ -143,6 +143,24 @@
                 </div>
             </div>
 
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="MaintenanceOrganization" class="control-label"></label>
+                    <input asp-for="MaintenanceOrganization" class="form-control" maxlength="10000" />
+                    <span asp-validation-for="MaintenanceOrganization" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="MaintenanceContractNumber" class="control-label"></label>
+                    <input asp-for="MaintenanceContractNumber" class="form-control" maxlength="5000" />
+                    <span asp-validation-for="MaintenanceContractNumber" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="MaintenanceContractValidUntil" class="control-label"></label>
+                    <input asp-for="MaintenanceContractValidUntil" type="date" class="form-control" />
+                    <span asp-validation-for="MaintenanceContractValidUntil" class="text-danger"></span>
+                </div>
+            </div>
+
             <!-- Файлы и прочее -->
             <div class="row">
                 <div class="col-md-6 mb-3">
@@ -154,6 +172,17 @@
                     <label asp-for="CertificateFilePath" class="control-label"></label>
                     <input type="file" name="certificateFile" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" />
                     <span asp-validation-for="CertificateFilePath" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="MaintenanceContractFilePath" class="control-label"></label>
+                    <input type="file" name="maintenanceContractFile" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="MaintenanceActFilePath" class="control-label"></label>
+                    <input type="file" name="maintenanceActFile" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" />
                 </div>
             </div>
 
@@ -175,7 +204,8 @@
 
             <div class="mb-3">
                 <label asp-for="Komplect" class="control-label"></label>
-                <textarea asp-for="Komplect" class="form-control" rows="3" maxlength="2000"></textarea>
+                <textarea asp-for="Komplect" class="form-control components-textarea" rows="8" maxlength="50000"
+                          placeholder="Перечислите комплектующие; каждую можно указать с новой строки."></textarea>
                 <span asp-validation-for="Komplect" class="text-danger"></span>
             </div>
 
