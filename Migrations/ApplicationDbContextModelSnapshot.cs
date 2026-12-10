@@ -141,6 +141,31 @@ namespace MyMvcApp.Migrations
 
                     b.ToTable("medical_equipment", (string)null);
                 });
+            modelBuilder.Entity("MyMvcApp.Models.StaffMember", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("INTEGER");
+                    b.Property<string>("FullName").IsRequired().HasMaxLength(200).HasColumnType("TEXT");
+                    b.Property<string>("PersonnelNumber").HasMaxLength(50).HasColumnType("TEXT");
+                    b.Property<string>("StaffCategory").IsRequired().HasMaxLength(100).HasColumnType("TEXT");
+                    b.Property<string>("Position").HasMaxLength(150).HasColumnType("TEXT");
+                    b.Property<string>("MedicalSpecialty").HasMaxLength(150).HasColumnType("TEXT");
+                    b.Property<string>("Department").HasMaxLength(150).HasColumnType("TEXT");
+                    b.Property<string>("EmploymentType").IsRequired().HasMaxLength(100).HasColumnType("TEXT");
+                    b.Property<DateTime?>("HireDate").HasColumnType("TEXT");
+                    b.Property<DateTime?>("TerminationDate").HasColumnType("TEXT");
+                    b.Property<string>("Education").HasMaxLength(250).HasColumnType("TEXT");
+                    b.Property<string>("QualificationCategory").HasMaxLength(150).HasColumnType("TEXT");
+                    b.Property<DateTime?>("AccreditationValidUntil").HasColumnType("TEXT");
+                    b.Property<DateTime?>("LastMedicalExamDate").HasColumnType("TEXT");
+                    b.Property<DateTime?>("NextMedicalExamDate").HasColumnType("TEXT");
+                    b.Property<string>("SoutClass").HasMaxLength(50).HasColumnType("TEXT");
+                    b.Property<DateTime?>("SoutDate").HasColumnType("TEXT");
+                    b.Property<bool>("IsActive").HasColumnType("INTEGER");
+                    b.Property<string>("Notes").HasMaxLength(5000).HasColumnType("TEXT");
+                    b.HasKey("Id");
+                    b.ToTable("staff_members", (string)null);
+                });
+
 #pragma warning restore 612, 618
         }
     }
