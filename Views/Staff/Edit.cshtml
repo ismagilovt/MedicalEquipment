@@ -1,0 +1,55 @@
+@model MyMvcApp.Models.StaffMember
+@{
+    var isEdit = ViewContext.RouteData.Values["action"]?.ToString() == "Edit";
+    ViewData["Title"] = isEdit ? "Редактирование сотрудника" : "Добавление сотрудника";
+    var categories = new[] { "Врач", "Средний медицинский персонал", "Младший медицинский персонал", "Административный персонал", "Прочий персонал" };
+    var contracts = new[] { "Трудовой договор", "Внешнее совместительство", "Внутреннее совместительство", "Договор ГПХ" };
+}
+<h1>@ViewData["Title"]</h1>
+<form asp-action="@(isEdit ? "Edit" : "Create")" method="post">
+    @if (isEdit) { <input type="hidden" asp-for="Id" /> }
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="FullName" class="form-label"></label>
+            <input asp-for="FullName" class="form-control" required />
+            <span asp-validation-for="FullName" class="text-danger"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="PersonnelNumber" class="form-label"></label>
+            <input asp-for="PersonnelNumber" class="form-control" />
+            <span asp-validation-for="PersonnelNumber" class="text-danger"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="StaffCategory" class="form-label"></label>
+            <select asp-for="StaffCategory" class="form-select">
+                @foreach (var value in categories) { <option value="@value">@value</option> }
+            </select>
+        </div>
+        <div class="col-md-4"><label asp-for="Position" class="form-label"></label><input asp-for="Position" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="MedicalSpecialty" class="form-label"></label><input asp-for="MedicalSpecialty" class="form-control" placeholder="Например, врач-рентгенолог" /></div>
+        <div class="col-md-4"><label asp-for="Department" class="form-label"></label><input asp-for="Department" class="form-control" placeholder="Например, отделение КТ" /></div>
+        <div class="col-md-4">
+            <label asp-for="EmploymentType" class="form-label"></label>
+            <select asp-for="EmploymentType" class="form-select">
+                @foreach (var value in contracts) { <option value="@value">@value</option> }
+            </select>
+        </div>
+        <div class="col-md-4"><label asp-for="HireDate" class="form-label"></label><input asp-for="HireDate" type="date" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="TerminationDate" class="form-label"></label><input asp-for="TerminationDate" type="date" class="form-control" /></div>
+        <div class="col-md-6"><label asp-for="Education" class="form-label"></label><input asp-for="Education" class="form-control" /></div>
+        <div class="col-md-6"><label asp-for="QualificationCategory" class="form-label"></label><input asp-for="QualificationCategory" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="AccreditationValidUntil" class="form-label"></label><input asp-for="AccreditationValidUntil" type="date" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="LastMedicalExamDate" class="form-label"></label><input asp-for="LastMedicalExamDate" type="date" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="NextMedicalExamDate" class="form-label"></label><input asp-for="NextMedicalExamDate" type="date" class="form-control" /></div>
+        <div class="col-md-6"><label asp-for="SoutClass" class="form-label"></label><input asp-for="SoutClass" class="form-control" placeholder="Например, 2, 3.1, 3.2, 3.3, 3.4, 4" /></div>
+        <div class="col-md-6"><label asp-for="SoutDate" class="form-label"></label><input asp-for="SoutDate" type="date" class="form-control" /></div>
+        <div class="col-12"><label asp-for="Notes" class="form-label"></label><textarea asp-for="Notes" class="form-control" rows="3"></textarea></div>
+        <div class="col-12 form-check ms-2"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label></div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+    </div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
