@@ -8,7 +8,7 @@
 <hr />
 
 <div class="row">
-    <div class="col-md-8">
+    <div class="col-md-12">
         <form asp-action="Edit" method="post" enctype="multipart/form-data">
             <input type="hidden" asp-for="Id" />
 
@@ -181,6 +181,23 @@
                         <textarea asp-for="MaintenanceNotes" class="form-control" rows="3" maxlength="2000" placeholder="Примечания по обслуживанию"></textarea>
                         <span asp-validation-for="MaintenanceNotes" class="text-danger"></span>
                     </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="MaintenanceOrganization" class="form-label"></label>
+                            <input asp-for="MaintenanceOrganization" class="form-control" maxlength="10000" />
+                            <span asp-validation-for="MaintenanceOrganization" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="MaintenanceContractNumber" class="form-label"></label>
+                            <input asp-for="MaintenanceContractNumber" class="form-control" maxlength="5000" />
+                            <span asp-validation-for="MaintenanceContractNumber" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="MaintenanceContractValidUntil" class="form-label"></label>
+                            <input asp-for="MaintenanceContractValidUntil" type="date" class="form-control" />
+                            <span asp-validation-for="MaintenanceContractValidUntil" class="text-danger"></span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -215,6 +232,25 @@
                         </div>
                     </div>
 
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="MaintenanceContractFilePath" class="form-label"></label>
+                            @if (!string.IsNullOrEmpty(Model.MaintenanceContractFilePath))
+                            {
+                                <div class="mb-1 small"><a href="@DocUrl(Model.MaintenanceContractFilePath)" target="_blank" rel="noopener">Открыть текущий договор</a></div>
+                            }
+                            <input type="file" name="maintenanceContractFile" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="MaintenanceActFilePath" class="form-label"></label>
+                            @if (!string.IsNullOrEmpty(Model.MaintenanceActFilePath))
+                            {
+                                <div class="mb-1 small"><a href="@DocUrl(Model.MaintenanceActFilePath)" target="_blank" rel="noopener">Открыть текущий акт ТО</a></div>
+                            }
+                            <input type="file" name="maintenanceActFile" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" />
+                        </div>
+                    </div>
+
                     <div class="mb-3">
                         <label asp-for="Notes" class="form-label"></label>
                         <textarea asp-for="Notes" class="form-control" rows="4" maxlength="2000" placeholder="Общие примечания"></textarea>
@@ -223,7 +259,8 @@
 
                     <div class="mb-3">
                         <label asp-for="Komplect" class="form-label"></label>
-                        <textarea asp-for="Komplect" class="form-control" rows="4" maxlength="2000" placeholder="Комплектация"></textarea>
+                        <textarea asp-for="Komplect" class="form-control components-textarea" rows="8" maxlength="50000"
+                                  placeholder="Перечислите комплектующие; каждую можно указать с новой строки."></textarea>
                         <span asp-validation-for="Komplect" class="text-danger"></span>
                     </div>
                 </div>
