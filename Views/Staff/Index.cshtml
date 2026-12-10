@@ -59,6 +59,7 @@
             <td>@item.NextMedicalExamDate?.ToString("dd.MM.yyyy")</td>
             <td><span class="badge @(item.IsActive ? "bg-success" : "bg-secondary")">@(item.IsActive ? "Работает" : "Не работает")</span></td>
             <td class="text-nowrap">
+                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Подробнее</a>
                 <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Изменить</a>
                 <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Удалить запись сотрудника?')">
                     @Html.AntiForgeryToken()
