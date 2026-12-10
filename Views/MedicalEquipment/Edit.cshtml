@@ -349,11 +349,11 @@
                             else if (item && item.name) addComponentRow(item.name, item.quantity || 1);
                         });
                     } else {
-                        saved.split(/\\r?\\n/).filter(line => line.trim()).forEach(line => addComponentRow(line.trim(), 1));
+                        saved.split(/\r?\n/).filter(line => line.trim()).forEach(line => addComponentRow(line.trim(), 1));
                     }
                 } catch {
-                    saved.split(/\\r?\\n/).filter(line => line.trim()).forEach(line => {
-                        const match = line.match(/^(.*?)\\s*\\|\\s*(\\d+)$/);
+                    saved.split(/\r?\n/).filter(line => line.trim()).forEach(line => {
+                        const match = line.match(/^(.*?)\s*\|\s*(\d+)$/);
                         addComponentRow(match ? match[1].trim() : line.trim(), match ? Number(match[2]) : 1);
                     });
                 }
