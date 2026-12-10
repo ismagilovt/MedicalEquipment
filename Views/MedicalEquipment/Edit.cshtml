@@ -259,8 +259,16 @@
 
                     <div class="mb-3">
                         <label asp-for="Komplect" class="form-label"></label>
-                        <textarea asp-for="Komplect" class="form-control components-textarea" rows="8" maxlength="50000"
-                                  placeholder="Перечислите комплектующие; каждую можно указать с новой строки."></textarea>
+                        <input asp-for="Komplect" type="hidden" />
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover align-middle components-table">
+                                <thead class="table-light">
+                                    <tr><th>Название комплектующей</th><th style="width: 180px;">Количество</th><th style="width: 70px;"></th></tr>
+                                </thead>
+                                <tbody id="componentsRows"></tbody>
+                            </table>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary btn-sm" id="addComponentRow">+ Добавить комплектующую</button>
                         <span asp-validation-for="Komplect" class="text-danger"></span>
                     </div>
                 </div>
@@ -276,6 +284,92 @@
 
 @section Scripts {
     <script>
+        const componentsField = document.getElementById('Komplect');
+        const componentsRows = document.getElementById('componentsRows');
+
+        function addComponentRow(name = '', quantity = 1) {
+            const row = document.createElement('tr');
+            const nameCell = document.createElement('td');
+            const quantityCell = document.createElement('td');
+            const actionCell = document.createElement('td');
+
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.className = 'form-control';
+            nameInput.placeholder = 'Название комплектующей';
+            nameInput.maxLength = 500;
+            nameInput.value = name;
+
+            const quantityInput = document.createElement('input');
+            quantityInput.type = 'number';
+            quantityInput.className = 'form-control';
+            quantityInput.min = '1';
+            quantityInput.step = '1';
+            quantityInput.value = quantity;
+            quantityInput.required = true;
+
+            const removeButton = document.createElement('button');
+            removeButton.type = 'button';
+            removeButton.className = 'btn btn-outline-danger btn-sm';
+            removeButton.textContent = '×';
+            removeButton.title = 'Удалить строку';
+            removeButton.addEventListener('click', () => {
+                row.remove();
+                syncComponents();
+            });
+
+            nameCell.appendChild(nameInput);
+            quantityCell.appendChild(quantityInput);
+            actionCell.appendChild(removeButton);
+            row.append(nameCell, quantityCell, actionCell);
+            componentsRows.appendChild(row);
+
+            nameInput.addEventListener('input', syncComponents);
+            quantityInput.addEventListener('input', syncComponents);
+        }
+
+        function syncComponents() {
+            const items = Array.from(componentsRows.querySelectorAll('tr'))
+                .map(row => ({
+                    name: row.cells[0].querySelector('input').value.trim(),
+                    quantity: Math.max(1, parseInt(row.cells[1].querySelector('input').value, 10) || 1)
+                }))
+                .filter(item => item.name.length > 0);
+            componentsField.value = JSON.stringify(items);
+        }
+
+        function loadComponents() {
+            const saved = componentsField.value.trim();
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        parsed.forEach(item => {
+                            if (typeof item === 'string') addComponentRow(item, 1);
+                            else if (item && item.name) addComponentRow(item.name, item.quantity || 1);
+                        });
+                    } else {
+                        saved.split(/\\r?\\n/).filter(line => line.trim()).forEach(line => addComponentRow(line.trim(), 1));
+                    }
+                } catch {
+                    saved.split(/\\r?\\n/).filter(line => line.trim()).forEach(line => {
+                        const match = line.match(/^(.*?)\\s*\\|\\s*(\\d+)$/);
+                        addComponentRow(match ? match[1].trim() : line.trim(), match ? Number(match[2]) : 1);
+                    });
+                }
+            }
+            if (!componentsRows.children.length) addComponentRow();
+            syncComponents();
+        }
+
+        document.getElementById('addComponentRow').addEventListener('click', () => {
+            addComponentRow();
+            syncComponents();
+        });
+
+        loadComponents();
+        document.querySelector('form').addEventListener('submit', syncComponents);
+
         document.querySelectorAll('form .form-control, form .form-select, form .form-check-input')
             .forEach(el => {
                 const update = () => {
