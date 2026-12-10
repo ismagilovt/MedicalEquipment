@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using MyMvcApp.Data;
 using MyMvcApp.Desktop;
+using MyMvcApp.Models;
 using WinForms = System.Windows.Forms;
 
 namespace MyMvcApp;
