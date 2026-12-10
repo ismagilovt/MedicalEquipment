@@ -1,0 +1,68 @@
+@model MyMvcApp.Models.StaffMember
+@{
+    ViewData["Title"] = "Карточка сотрудника";
+    string Show(DateTime? value) => value?.ToString("dd.MM.yyyy") ?? "Не указано";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="mb-1">Карточка сотрудника</h1>
+        <div class="text-muted">@Model.FullName</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Изменить</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Назад к списку</a>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header fw-semibold">Основная информация</div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6"><div class="text-muted small">ФИО</div><strong>@Model.FullName</strong></div>
+            <div class="col-md-3"><div class="text-muted small">Табельный номер</div>@(Model.PersonnelNumber ?? "Не указан")</div>
+            <div class="col-md-3"><div class="text-muted small">Статус</div><span class="badge @(Model.IsActive ? "bg-success" : "bg-secondary")">@(Model.IsActive ? "Работает" : "Не работает")</span></div>
+            <div class="col-md-4"><div class="text-muted small">Категория персонала</div>@Model.StaffCategory</div>
+            <div class="col-md-4"><div class="text-muted small">Должность</div>@(Model.Position ?? "Не указана")</div>
+            <div class="col-md-4"><div class="text-muted small">Медицинская специальность</div>@(Model.MedicalSpecialty ?? "Не указана")</div>
+            <div class="col-md-6"><div class="text-muted small">Подразделение</div>@(Model.Department ?? "Не указано")</div>
+            <div class="col-md-6"><div class="text-muted small">Вид договора</div>@Model.EmploymentType</div>
+            <div class="col-md-4"><div class="text-muted small">Дата приёма</div>@Show(Model.HireDate)</div>
+            <div class="col-md-4"><div class="text-muted small">Дата увольнения</div>@Show(Model.TerminationDate)</div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header fw-semibold">Образование и квалификация</div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6"><div class="text-muted small">Образование</div>@(Model.Education ?? "Не указано")</div>
+            <div class="col-md-6"><div class="text-muted small">Квалификационная категория</div>@(Model.QualificationCategory ?? "Не указана")</div>
+            <div class="col-md-6"><div class="text-muted small">Аккредитация / сертификат действует до</div>@Show(Model.AccreditationValidUntil)</div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header fw-semibold">Медицинские осмотры и СОУТ</div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4"><div class="text-muted small">Последний медосмотр</div>@Show(Model.LastMedicalExamDate)</div>
+            <div class="col-md-4"><div class="text-muted small">Следующий медосмотр</div>@Show(Model.NextMedicalExamDate)</div>
+            <div class="col-md-4"><div class="text-muted small">Класс условий труда</div>@(Model.SoutClass ?? "Не указан")</div>
+            <div class="col-md-4"><div class="text-muted small">Дата СОУТ рабочего места</div>@Show(Model.SoutDate)</div>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Notes))
+{
+    <div class="card mb-4">
+        <div class="card-header fw-semibold">Примечания</div>
+        <div class="card-body" style="white-space: pre-wrap">@Model.Notes</div>
+    </div>
+}
+<div class="d-flex gap-2">
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Изменить данные</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">Назад к списку</a>
+</div>
