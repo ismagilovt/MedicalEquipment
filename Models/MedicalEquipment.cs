@@ -139,6 +139,9 @@ public class MedicalEquipment
     [StringLength(50000)]
     [Display(Name = "Комплектующие")]
     public string? Komplect { get; set; }
+
+    // История технического обслуживания: несколько записей для одного оборудования.
+    public ICollection<MaintenanceRecord> MaintenanceRecords { get; set; } = new List<MaintenanceRecord>();
 }
 
 
