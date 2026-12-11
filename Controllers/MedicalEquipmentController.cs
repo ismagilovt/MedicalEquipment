@@ -186,33 +186,32 @@ namespace MyMvcApp.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddMaintenanceRecord(MaintenanceRecord record)
         {
-            if (!await _context.MedicalEquipments.AnyAsync(item => item.Id == record.MedicalEquipmentId))
+            var equipment = await _context.MedicalEquipments.FindAsync(record.MedicalEquipmentId);
+            if (equipment == null)
                 return NotFound();
 
             ModelState.Remove(nameof(record.MedicalEquipment));
-            if (!ModelState.IsValid)
+            if (!ModelState.IsValid || record.MaintenanceDate == default ||
+                string.IsNullOrWhiteSpace(record.ContractName))
                 return RedirectToAction(nameof(Details), new { id = record.MedicalEquipmentId, tab = "maintenance" });
 
             record.Id = 0;
+            record.ContractName = record.ContractName.Trim();
+            record.ContractNumber = string.IsNullOrWhiteSpace(record.ContractNumber) ? null : record.ContractNumber.Trim();
+            record.Organization = string.IsNullOrWhiteSpace(record.Organization) ? null : record.Organization.Trim();
+            record.Notes = string.IsNullOrWhiteSpace(record.Notes) ? null : record.Notes.Trim();
+
             _context.MaintenanceRecords.Add(record);
-            await _context.SaveChangesAsync();
 
+            // Сохраняем совместимость с текущими отчётами: последнее ТО остаётся актуальным.
+            if (!equipment.LastMaintenanceDate.HasValue ||
+                record.MaintenanceDate.Date > equipment.LastMaintenanceDate.Value.Date)
+            {
+                equipment.LastMaintenanceDate = record.MaintenanceDate.Date;
+            }
+
+            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Details), new { id = record.MedicalEquipmentId, tab = "maintenance" });
-        }
-
-        // POST: удаление записи из журнала ТО.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteMaintenanceRecord(int id, int equipmentId)
-        {
-            var record = await _context.MaintenanceRecords
-                .FirstOrDefaultAsync(item => item.Id == id && item.MedicalEquipmentId == equipmentId);
-            if (record == null)
-                return NotFound();
-
-            _context.MaintenanceRecords.Remove(record);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Details), new { id = equipmentId, tab = "maintenance" });
         }
 
         // GET: MedicalEquipment/Create
