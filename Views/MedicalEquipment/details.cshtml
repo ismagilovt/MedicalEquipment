@@ -56,6 +56,16 @@
     </button>
 </div>
 
+<ul class="nav nav-tabs mt-3" id="equipmentTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="equipment-info-tab" data-bs-toggle="tab" data-bs-target="#equipment-info" type="button" role="tab">Сведения об оборудовании</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="maintenance-tab" data-bs-toggle="tab" data-bs-target="#maintenance-history" type="button" role="tab">Журнал ТО</button>
+    </li>
+</ul>
+<div class="tab-content pt-3">
+<div class="tab-pane fade show active" id="equipment-info" role="tabpanel" aria-labelledby="equipment-info-tab">
 <div class="row">
     <div class="col-md-8">
         <div class="card mb-3">
@@ -230,6 +240,66 @@
             <p><strong>Общие примечания:</strong><br>@Html.DisplayFor(model => model.Notes)</p>
         }
     </div>
+
+</div>
+<div class="tab-pane fade" id="maintenance-history" role="tabpanel" aria-labelledby="maintenance-tab">
+    @{
+        var maintenanceRecords = ViewData["MaintenanceRecords"] as List<MyMvcApp.Models.MaintenanceRecord>
+            ?? new List<MyMvcApp.Models.MaintenanceRecord>();
+    }
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h4 class="mb-1">История технического обслуживания</h4>
+            <div class="text-muted">@equipment.Name</div>
+        </div>
+        <span class="badge bg-secondary">@maintenanceRecords.Count записей</span>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header">Добавить запись о ТО</div>
+        <div class="card-body">
+            <form asp-action="AddMaintenanceRecord" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="MedicalEquipmentId" value="@equipment.Id" />
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label" for="MaintenanceDate">Дата проведения ТО</label>
+                        <input class="form-control" type="date" id="MaintenanceDate" name="MaintenanceDate" required />
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label" for="ContractName">Название договора ТО</label>
+                        <input class="form-control" type="text" id="ContractName" name="ContractName" maxlength="500" required placeholder="Например: Договор технического обслуживания № 15" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="ContractNumber">Номер договора</label>
+                        <input class="form-control" type="text" id="ContractNumber" name="ContractNumber" maxlength="200" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="ContractValidFrom">Договор действует с</label>
+                        <input class="form-control" type="date" id="ContractValidFrom" name="ContractValidFrom" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="ContractValidUntil">Договор действует до</label>
+                        <input class="form-control" type="date" id="ContractValidUntil" name="ContractValidUntil" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="Organization">Организация, проводившая ТО</label>
+                        <input class="form-control" type="text" id="Organization" name="Organization" maxlength="500" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="MaintenanceRecordNotes">Примечание</label>
+                        <input class="form-control" type="text" id="MaintenanceRecordNotes" name="Notes" maxlength="2000" />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary mt-3">Сохранить запись</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        @await Html.PartialAsync("_MaintenanceHistory", maintenanceRecords)
+    </div>
+</div>
 </div>
 
 <hr />
@@ -264,4 +334,13 @@
     .card-header { background: #eee !important; color: #000 !important; }
     a { color: #000 !important; text-decoration: none !important; }
 }
+
 </style>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (new URLSearchParams(window.location.search).get('tab') === 'maintenance') {
+            const tab = document.getElementById('maintenance-tab');
+            if (tab) bootstrap.Tab.getOrCreateInstance(tab).show();
+        }
+    });
+</script>
