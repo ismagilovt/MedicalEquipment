@@ -2,7 +2,7 @@
 
 @{
     var equipment = Model ?? throw new InvalidOperationException("Оборудование не найдено.");
-    ViewData["Title"] = $"Детали: {equipment.Name}";
+    ViewData["Title"] = equipment.Name;
 
     var components = new List<(string Name, string Quantity)>();
     if (!string.IsNullOrWhiteSpace(equipment.Komplect))
