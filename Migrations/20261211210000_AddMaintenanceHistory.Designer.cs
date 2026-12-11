@@ -2,6 +2,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using MyMvcApp.Data;
 
@@ -11,7 +12,7 @@ namespace MyMvcApp.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
     [Migration("20261211210000_AddMaintenanceHistory")]
-    partial class AddMaintenanceHistory : Migration
+    partial class AddMaintenanceHistory
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
