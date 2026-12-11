@@ -12,7 +12,8 @@ namespace MyMvcApp.Data
 
         // Здесь указываем DbSet для каждой таблицы, которую хочешь создать
         public DbSet<MedicalEquipment> MedicalEquipments { get; set; }
-        public DbSet<StaffMember> StaffMembers { get; set; } 
+        public DbSet<StaffMember> StaffMembers { get; set; }
+        public DbSet<MaintenanceRecord> MaintenanceRecords { get; set; } 
         
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -21,6 +22,7 @@ namespace MyMvcApp.Data
             // Опционально: если хочешь жестко задать имя таблицы без 's' на конце
             modelBuilder.Entity<MedicalEquipment>().ToTable("medical_equipment");
             modelBuilder.Entity<StaffMember>().ToTable("staff_members");
+            modelBuilder.Entity<MaintenanceRecord>().ToTable("maintenance_records");
         }
     }
 }
