@@ -152,7 +152,67 @@ namespace MyMvcApp.Controllers
             if (equipment == null)
                 return NotFound();
 
+            ViewData["MaintenanceRecords"] = await _context.MaintenanceRecords
+                .AsNoTracking()
+                .Where(record => record.MedicalEquipmentId == id.Value)
+                .OrderByDescending(record => record.MaintenanceDate)
+                .ToListAsync();
+
             return View(equipment);
+        }
+
+        // История ТО для всплывающего окна в реестре оборудования.
+        [HttpGet]
+        public async Task<IActionResult> MaintenanceHistory(int id)
+        {
+            var equipment = await _context.MedicalEquipments
+                .AsNoTracking()
+                .FirstOrDefaultAsync(item => item.Id == id);
+            if (equipment == null)
+                return NotFound();
+
+            ViewData["EquipmentName"] = equipment.Name;
+            var records = await _context.MaintenanceRecords
+                .AsNoTracking()
+                .Where(record => record.MedicalEquipmentId == id)
+                .OrderByDescending(record => record.MaintenanceDate)
+                .ToListAsync();
+
+            return PartialView("_MaintenanceHistory", records);
+        }
+
+        // POST: добавление новой записи в журнал ТО.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddMaintenanceRecord(MaintenanceRecord record)
+        {
+            if (!await _context.MedicalEquipments.AnyAsync(item => item.Id == record.MedicalEquipmentId))
+                return NotFound();
+
+            ModelState.Remove(nameof(record.MedicalEquipment));
+            if (!ModelState.IsValid)
+                return RedirectToAction(nameof(Details), new { id = record.MedicalEquipmentId, tab = "maintenance" });
+
+            record.Id = 0;
+            _context.MaintenanceRecords.Add(record);
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Details), new { id = record.MedicalEquipmentId, tab = "maintenance" });
+        }
+
+        // POST: удаление записи из журнала ТО.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteMaintenanceRecord(int id, int equipmentId)
+        {
+            var record = await _context.MaintenanceRecords
+                .FirstOrDefaultAsync(item => item.Id == id && item.MedicalEquipmentId == equipmentId);
+            if (record == null)
+                return NotFound();
+
+            _context.MaintenanceRecords.Remove(record);
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Details), new { id = equipmentId, tab = "maintenance" });
         }
 
         // GET: MedicalEquipment/Create
