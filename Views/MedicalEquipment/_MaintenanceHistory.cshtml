@@ -1,5 +1,22 @@
 @model IEnumerable<MyMvcApp.Models.MaintenanceRecord>
 
+<div data-maintenance-print-content data-equipment-name="@ViewData["EquipmentName"]">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h4 class="mb-1">История технического обслуживания</h4>
+            <div class="text-muted fw-semibold">@ViewData["EquipmentName"]</div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-success btn-sm" data-maintenance-export>
+                <i class="bi bi-file-earmark-excel"></i> Выгрузить в Excel
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-maintenance-print>
+                <i class="bi bi-printer"></i> Печать
+            </button>
+        </div>
+    </div>
+    <div data-maintenance-table-wrapper>
+
 @if (Model == null || !Model.Any())
 {
     <div class="alert alert-light border text-muted mb-0">Для этого оборудования пока нет записей в журнале ТО.</div>
@@ -7,7 +24,7 @@
 else
 {
     <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle mb-0">
+        <table class="table table-striped table-hover align-middle mb-0" data-maintenance-table>
             <thead>
                 <tr>
                     <th>Дата ТО</th>
@@ -38,3 +55,5 @@ else
         </table>
     </div>
 }
+    </div>
+</div>
