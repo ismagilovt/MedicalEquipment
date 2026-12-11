@@ -10,7 +10,6 @@ using MyMvcApp.Data;
 namespace MyMvcApp.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [DbContext(typeof(ApplicationDbContext))]
     [Migration("20261211210000_AddMaintenanceHistory")]
     partial class AddMaintenanceHistory : Migration
     {
