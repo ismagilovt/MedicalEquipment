@@ -139,8 +139,37 @@ namespace MyMvcApp.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasMany("MyMvcApp.Models.MaintenanceRecord", "MaintenanceRecords").WithOne("MedicalEquipment").HasForeignKey("MedicalEquipmentId").OnDelete(DeleteBehavior.Cascade).IsRequired();
                     b.ToTable("medical_equipment", (string)null);
                 });
+
+            modelBuilder.Entity("MyMvcApp.Models.MaintenanceRecord", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("INTEGER");
+                    b.Property<int>("MedicalEquipmentId").HasColumnType("INTEGER");
+                    b.Property<DateTime>("MaintenanceDate").HasColumnType("TEXT");
+                    b.Property<string>("ContractName").IsRequired().HasMaxLength(500).HasColumnType("TEXT");
+                    b.Property<string>("ContractNumber").HasMaxLength(200).HasColumnType("TEXT");
+                    b.Property<DateTime?>("ContractValidFrom").HasColumnType("TEXT");
+                    b.Property<DateTime?>("ContractValidUntil").HasColumnType("TEXT");
+                    b.Property<string>("Organization").HasMaxLength(500).HasColumnType("TEXT");
+                    b.Property<string>("Notes").HasMaxLength(2000).HasColumnType("TEXT");
+                    b.HasKey("Id");
+                    b.HasIndex("MedicalEquipmentId");
+                    b.ToTable("maintenance_records", (string)null);
+                });
+
+            modelBuilder.Entity("MyMvcApp.Models.MaintenanceRecord", b =>
+                {
+                    b.HasOne("MyMvcApp.Models.MedicalEquipment", "MedicalEquipment").WithMany("MaintenanceRecords").HasForeignKey("MedicalEquipmentId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.Navigation("MedicalEquipment");
+                });
+
+            modelBuilder.Entity("MyMvcApp.Models.MedicalEquipment", b =>
+                {
+                    b.Navigation("MaintenanceRecords");
+                });
+
             modelBuilder.Entity("MyMvcApp.Models.StaffMember", b =>
                 {
                     b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("INTEGER");
