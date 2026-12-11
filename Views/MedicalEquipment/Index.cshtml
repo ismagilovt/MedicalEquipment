@@ -140,6 +140,24 @@
     </div>
 </div>
 
+
+<div class="modal fade" id="maintenanceHistoryModal" tabindex="-1" aria-labelledby="maintenanceHistoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="maintenanceHistoryModalLabel">Журнал ТО</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body" id="maintenanceHistoryModalBody">
+                <div class="text-muted">Загрузка журнала...</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <table class="table table-striped table-hover" id="equipmentTable">
     <thead>
         <tr>
@@ -178,7 +196,7 @@
                 data-maintenance-notes="@item.MaintenanceNotes"
                 data-komplect="@item.Komplect"
                 data-notes="@item.Notes">
-                <td>@Html.DisplayFor(modelItem => item.Name)</td>
+                <td><a href="#" class="equipment-history-link fw-semibold text-decoration-none" data-history-url="@Url.Action("MaintenanceHistory", new { id = item.Id })" data-equipment-name="@item.Name">@item.Name</a></td>
                 <td>@Html.DisplayFor(modelItem => item.Manufacturer)</td>
                 <td>@Html.DisplayFor(modelItem => item.Model)</td>
                 <td>@Html.DisplayFor(modelItem => item.Location)</td>
@@ -204,6 +222,30 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
     <script>
+        // Нажатие на название оборудования открывает его журнал ТО в отдельном окне.
+        document.querySelectorAll('.equipment-history-link').forEach(link => {
+            link.addEventListener('click', async function (event) {
+                event.preventDefault();
+                const modalElement = document.getElementById('maintenanceHistoryModal');
+                const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+                const body = document.getElementById('maintenanceHistoryModalBody');
+                document.getElementById('maintenanceHistoryModalLabel').textContent =
+                    'Журнал ТО: ' + this.dataset.equipmentName;
+                body.innerHTML = '<div class="text-muted">Загрузка журнала...</div>';
+                modal.show();
+
+                try {
+                    const response = await fetch(this.dataset.historyUrl, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    if (!response.ok) throw new Error('Не удалось загрузить журнал.');
+                    body.innerHTML = await response.text();
+                } catch (error) {
+                    body.textContent = error.message || 'Ошибка загрузки журнала ТО.';
+                }
+            });
+        });
+
         const filterElements = {
             name: document.getElementById('filterName'),
             registrationNumber: document.getElementById('filterRegistrationNumber'),
