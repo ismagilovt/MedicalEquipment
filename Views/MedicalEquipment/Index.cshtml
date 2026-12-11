@@ -203,7 +203,6 @@
                 <td>@(item.IsActive ? "Да" : "Нет")</td>
                 <td>@Html.DisplayFor(modelItem => item.NextMaintenanceDate)</td>
                 <td>
-                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Подробнее</a>
                     <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Изменить</a>
 
                     <form asp-action="Delete" asp-route-id="@item.Id" method="post"
